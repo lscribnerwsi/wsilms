@@ -15,6 +15,7 @@
 <script src="wsi-schedule-doc.js"></script>
 <script src="wsi-schedule-templates.js"></script>
 <script src="modules.js"></script>
+<script src="wsi-video.js"></script>
 <style>
 body { margin: 0; background: #F5F5F4; color: #262626; font-family: 'Open Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: #C62B1C; } a:hover { color: #9E2216; }
@@ -252,6 +253,14 @@ button:disabled { cursor: not-allowed; }
               <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #C62B1C;">Lesson {{ lessonNum }} of {{ lessonTotal }}</span>
               <h1 style="font-weight: 800; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: -0.01em; margin: 0; text-wrap: pretty;">{{ lesson.title }}</h1>
             </div>
+
+            <!-- video -->
+            <sc-if value="{{ isVideo }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; max-width: 900px;">
+                <div data-wsi-video="{{ videoKey }}"></div>
+                <span style="font-size: 13px; color: #5C5D5D;">Press play to start. Use CC to turn captions on or off, and the speaker button for the voiceover.</span>
+              </div>
+            </sc-if>
 
             <!-- text -->
             <sc-if value="{{ isText }}" hint-placeholder-val="{{ false }}">
@@ -812,13 +821,14 @@ class Component extends DCLogic {
     const v = { ...base, mod: m, lesson, lessonNum: L + 1, lessonTotal: m.lessons.length, lessonItems, progressWidth: pct + '%',
       showDisclaimer: false,
       isText: lesson.type === 'text', isSteps: lesson.type === 'steps', isFlash: lesson.type === 'flashcards',
-      isScen: lesson.type === 'scenario', isQuiz: lesson.type === 'quiz', isRes: lesson.type === 'resources', isForm: lesson.type === 'form', isLink: lesson.type === 'link',
+      isScen: lesson.type === 'scenario', isQuiz: lesson.type === 'quiz', isRes: lesson.type === 'resources', isForm: lesson.type === 'form', isLink: lesson.type === 'link', isVideo: lesson.type === 'video',
       passScore: this.pass(), quizScore, correctCount, quizTotal, attempts: pr.attempts,
       completedDate: fmtDate(pr.completedAt), submitted: !!pr.submittedAt, notSubmitted: !pr.submittedAt, submittedDate: fmtDate(pr.submittedAt),
       submitCompletion: (e) => { e.preventDefault(); this.setP(() => ({ submittedAt: Date.now() })); if (window.WSIStore && WSIStore.server) fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'training-completion', learner: s.name, module: m.title, score: String(quizScore), completed: fmtDate(pr.completedAt || Date.now()) }).toString() }).catch(() => {}); },
       certId: 'WSI-' + m.id.slice(0, 4).toUpperCase() + '-' + String(pr.completedAt || 0).slice(-6),
     };
 
+    if (v.isVideo) { const raw = JSON.stringify(lesson); let h = 0; for (let k = 0; k < raw.length; k++) h = (h * 31 + raw.charCodeAt(k)) | 0; const key = 'lv-' + m.id + '-' + L + '-' + (h >>> 0).toString(36); window.WSIVideoData = window.WSIVideoData || {}; if (!window.WSIVideoData[key]) window.WSIVideoData[key] = { lesson }; v.videoKey = key; } else v.videoKey = '';
     const fu = () => this.forceUpdate();
     const zoom = (src) => () => this.setState({ zoom: src });
     Object.assign(v, { hasZoom: !!s.zoom, zoomSrc: s.zoom, closeZoom: () => this.setState({ zoom: null }) });

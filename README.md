@@ -10,7 +10,7 @@ This folder is the deployable site. Training data (modules, edits, roles, people
 - `netlify/functions/email.mjs` – sends overdue emails when someone clicks Remind
 - `netlify/functions/overdue-reminders.mjs` – sends overdue emails automatically, weekdays at 9am Eastern
 - `netlify/functions/new-week-emails.mjs` – emails learners when a new week of their learning path opens, weekdays at 9am Eastern
-- `netlify/functions/ai-draft.mjs` – drafts module lessons from an SOP with AI
+- `netlify/functions/ai-draft.mjs` – drafts module lessons (and video scenes) from an SOP with AI
 - `netlify.toml` – tells Netlify where everything is
 - `package.json` – the libraries the functions need
 
@@ -62,6 +62,7 @@ If IT would rather not use an app password, the same functions can send through 
 
 ## New in this version
 
+- **Video lessons** (module editor → Add video): choose **Scout narrates** or **Animated graphics**, edit each scene (layout, on-screen text, narration, image, animation), preview it, or let AI draft the scenes from the module or an SOP. Narration uses each learner's browser voices; captions are built in. `wsi-video.js` is the player.
 - **Navigation:** top tabs are Dashboard · People · Modules · SOP Library · Ninjio · Admin, each with a side menu. Assignments sits under Dashboard; Surveys, Emails, Archive and Training Schedules sit under Admin.
 - **SOP Library** with Scout the search pup: everyone can search and read SOPs; training managers and admins add, upload and organize them.
 - **Learning path folders** (Staffing → Front Office Administrators, Staffing Coordinators, Account Managers) with add / rename / delete.

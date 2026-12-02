@@ -17,6 +17,7 @@
 <script src="wsi-schedule-templates.js"></script>
 <script src="wsi-schedule-doc.js"></script>
 <script src="wsi-schedule-import.js"></script>
+<script src="wsi-video.js"></script>
 <style>
 body { margin: 0; background: #F5F5F4; color: #262626; font-family: 'Open Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: #C62B1C; } a:hover { color: #9E2216; }
@@ -61,7 +62,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
           <img src="wsi-logo.png" data-wsi-logo="1" alt="WSI" style="height: 40px;">
           <span style="width: 1px; height: 28px; background: #E3E3E1;"></span>
           <span style="font-size: 17px; font-weight: 700; color: #5C5D5D;">Learning</span>
-          <span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.11.20-r2</span>
+          <span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.11.20-r3</span>
         </div>
         <sc-if value="{{ isStaffView }}" hint-placeholder-val="{{ false }}">
           <nav style="display: flex; gap: 2px; flex-wrap: wrap;">
@@ -1431,6 +1432,59 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
                 <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">How learners show they finished</span><select value="{{ lx.proof.value }}" onChange="{{ lx.proof.onChange }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><option value="confirm">They confirm they finished</option><option value="upload">They upload proof (certificate or screenshot)</option></select></label>
               </sc-if>
 
+              <sc-if value="{{ eVideo }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span style="font-size: 12px; font-weight: 700; color: #3F4040;">Video style</span>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <button onClick="{{ pickScout }}" aria-pressed="{{ vStyleScout }}" style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; border: 2px solid {{ vScoutBorder }}; background: {{ vScoutBg }}; font: inherit; text-align: left; cursor: pointer; color: #262626;"><svg width="40" height="40" viewBox="0 0 60 60" aria-hidden="true" style="flex: none;"><circle cx="30" cy="30" r="30" fill="#FDECE9"></circle><path d="M20 22 L15 4 Q26 9 30 16 Z" fill="#1F1D1C"></path><path d="M37 17 L41 7 L48 9 L44 24 Z" fill="#1F1D1C"></path><circle cx="30" cy="30" r="16" fill="#1F1D1C"></circle><ellipse cx="21" cy="36" rx="6" ry="5" fill="#B9733A"></ellipse><ellipse cx="39" cy="36" rx="6" ry="5" fill="#B9733A"></ellipse><ellipse cx="30" cy="38" rx="8" ry="6" fill="#B7B0A7"></ellipse><circle cx="24" cy="27" r="2.4" fill="#4A2C17"></circle><circle cx="36" cy="27" r="2.4" fill="#4A2C17"></circle><ellipse cx="30" cy="33" rx="3.6" ry="2.6" fill="#121110"></ellipse><path d="M20 49 Q30 54 40 49" stroke="#EE3826" stroke-width="4" fill="none" stroke-linecap="round"></path></svg><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 800; font-size: 14px;">Scout narrates</span><span style="font-size: 12px; color: #3F4040;">Scout talks in the corner with speech-bubble captions</span></span></button>
+                    <button onClick="{{ pickMotion }}" aria-pressed="{{ vStyleMotion }}" style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; border: 2px solid {{ vMotionBorder }}; background: {{ vMotionBg }}; font: inherit; text-align: left; cursor: pointer; color: #262626;"><svg width="40" height="40" viewBox="0 0 60 60" aria-hidden="true" style="flex: none;"><rect width="60" height="60" rx="12" fill="#F5F5F4"></rect><circle cx="14" cy="14" r="12" fill="#FDECE9"></circle><rect x="12" y="20" width="30" height="5" rx="2.5" fill="#262626"></rect><rect x="12" y="30" width="24" height="4" rx="2" fill="#EE3826"></rect><rect x="12" y="38" width="18" height="4" rx="2" fill="#C9CAC8"></rect><path d="M44 36 l8 5 -8 5z" fill="#EE3826"></path></svg><span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 800; font-size: 14px;">Animated graphics</span><span style="font-size: 12px; color: #3F4040;">Text and images animate on screen, with a caption bar</span></span></button>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end;">
+                  <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Voice</span><select value="{{ vVoice }}" onChange="{{ onVoice }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vVoiceOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                  <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Speed</span><select value="{{ vRate }}" onChange="{{ onRate }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vRateOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                  <label style="display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 13px; font-weight: 700; cursor: pointer;"><input type="checkbox" checked="{{ vVoiceover }}" onChange="{{ toggleVoiceover }}" style="width: 16px; height: 16px; accent-color: #EE3826;">Voiceover on</label>
+                </div>
+                <span style="font-size: 12px; line-height: 1.45; color: #5C5D5D;">{{ vVoiceNote }}</span>
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: #FDECE9;">
+                  <span style="font-weight: 800; font-size: 14px;">Draft the scenes with AI</span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <label style="flex: 1 1 240px; display: flex;"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Source for the AI draft</span><select value="{{ vAiSrc }}" onChange="{{ onAiSrc }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vAiOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                    <button onClick="{{ genVideo }}" disabled="{{ vAiBusy }}" style="padding: 9px 16px; border-radius: 8px; border: 0; background: #D42E1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">{{ vAiCta }}</button>
+                  </div>
+                  <span style="font-size: 12px; line-height: 1.45; color: #7E1B11;">Replaces the scenes below. Check every fact, and look for [CONFIRM] notes where the source didn't say.</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="font-weight: 800; font-size: 15px;">Preview</span><button onClick="{{ refreshPreview }}" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #262626; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;">Update preview</button></div>
+                  <div data-wsi-video="{{ vPrevKey }}"></div>
+                </div>
+                <span style="font-weight: 800; font-size: 15px; padding-top: 6px;">Scenes</span>
+                <sc-for list="{{ vScenes }}" as="v" hint-placeholder-count="3">
+                  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: #F5F5F4;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="flex: none; width: 26px; height: 26px; border-radius: 999px; background: #262626; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;">{{ v.num }}</span>
+                      <label style="flex: 1 1 150px; display: flex;"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Scene layout</span><select value="{{ v.layout.value }}" onChange="{{ v.layout.onChange }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vLayoutOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                      <sc-if value="{{ vStyleMotion }}" hint-placeholder-val="{{ false }}"><label style="flex: 1 1 150px; display: flex;"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Animation</span><select value="{{ v.anim.value }}" onChange="{{ v.anim.onChange }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vAnimOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label></sc-if>
+                      <button onClick="{{ v.onPlay }}" aria-label="Preview from this scene" title="Preview from this scene" style="flex: none; width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #EBEBEA; color: #262626;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></button>
+                      <button onClick="{{ v.onUp }}" disabled="{{ v.upDis }}" aria-label="Move scene up" title="Move up" style="flex: none; width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #EBEBEA; color: #262626;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button>
+                      <button onClick="{{ v.onDown }}" disabled="{{ v.downDis }}" aria-label="Move scene down" title="Move down" style="flex: none; width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #EBEBEA; color: #262626;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                      <button onClick="{{ v.onDel }}" aria-label="Delete scene" title="Delete scene" style="flex: none; width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #FDECE9; color: #9E2216;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path></svg></button>
+                    </div>
+                    <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Heading on screen</span><input value="{{ v.heading.value }}" onChange="{{ v.heading.onChange }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"></label>
+                    <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">{{ v.pointsLabel }}</span><textarea value="{{ v.points.value }}" onChange="{{ v.points.onChange }}" rows="3" style="padding: 9px 12px; font: inherit; font-size: 14px; line-height: 1.5; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626; resize: vertical;"></textarea></label>
+                    <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">{{ v.narrLabel }}</span><textarea value="{{ v.narration.value }}" onChange="{{ v.narration.onChange }}" rows="3" style="padding: 9px 12px; font: inherit; font-size: 14px; line-height: 1.5; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626; resize: vertical;"></textarea></label>
+                    <sc-if value="{{ v.isImage }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <sc-if value="{{ v.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ v.imgSrc }}" alt="Scene image" style="width: 120px; height: 68px; object-fit: contain; border-radius: 6px; background: #FFFFFF; border: 1px solid #E3E3E1;"></sc-if>
+                        <label style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; border: 1.5px dashed #C9CAC8; background: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;">{{ v.imgCta }}<input type="file" accept="image/*" onChange="{{ v.onImg }}" style="position: absolute; width: 1px; height: 1px; opacity: 0;"></label>
+                        <sc-if value="{{ v.hasImg }}" hint-placeholder-val="{{ false }}"><button onClick="{{ v.clearImg }}" style="padding: 6px 10px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: #9E2216; cursor: pointer; text-decoration: underline;">Remove image</button></sc-if>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <button onClick="{{ addScene }}" style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px dashed #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #3F4040; cursor: pointer;" style-hover="border-color: #EE3826;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add scene</button>
+              </sc-if>
+
               <sc-if value="{{ eRes }}" hint-placeholder-val="{{ false }}">
                 <sc-for list="{{ resRows }}" as="r" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: #F5F5F4; flex-direction: row; align-items: flex-start;"><div style="flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; min-width: 0;"><input value="{{ r.a.value }}" onChange="{{ r.a.onChange }}" placeholder="Title" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><input value="{{ r.b.value }}" onChange="{{ r.b.onChange }}" placeholder="Type, e.g. PDF" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><input value="{{ r.c.value }}" onChange="{{ r.c.onChange }}" placeholder="Link or file path" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"></div><button onClick="{{ r.onRemove }}" aria-label="Remove" title="Remove" style="flex: none; width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #FDECE9; color: #C62B1C;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div></sc-for>
                 <button onClick="{{ addRes }}" style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px dashed #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #3F4040; cursor: pointer;" style-hover="border-color: #EE3826; color: #C62B1C;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add resource</button>
@@ -1964,6 +2018,11 @@ const fmtTs = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 
 const siteBase = () => /^https?:/.test(location.origin) ? location.origin + '/' : '';
 const dl = (name, lines) => { const blob = new Blob([lines.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
 const changesOf = (a, b) => { const out = []; ['title', 'cat', 'mins', 'summary'].forEach(k => { if (a[k] !== b[k]) out.push(k === 'cat' ? 'category' : k === 'mins' ? 'minutes' : k); }); const la = a.lessons || [], lb = b.lessons || []; if (la.length !== lb.length) out.push('lessons ' + lb.length + ' → ' + la.length); else la.forEach((l, i) => { if (JSON.stringify(l) !== JSON.stringify(lb[i])) out.push('lesson ' + (i + 1) + ' (' + (l.title || 'untitled') + ')'); }); return out.join(', ') || 'no content changes'; };
+const VIDEO_SPEC = (style) => 'You write short narrated training videos for WSI, a staffing company. Return ONLY a JSON object {"scenes":[{"layout":"title|bullets|steps|callout","heading":"","points":[""],"narration":"","anim":"rise|slide|pop|fade|type"}]} and nothing else. ' +
+  'Write 5 to 8 scenes, about 2 to 3 minutes of narration in total. Scene 1 is a "title" scene (points[0] is a one-line subtitle). The last scene recaps the key points. Use "steps" for ordered procedures, "bullets" for lists, "callout" for one key fact (points[0] is the fact in a few words, points[1] a short label). ' +
+  'Headings under 7 words. At most 4 points per scene, each under 12 words. Narration is 1 to 3 short spoken sentences per scene that match what is on screen; spell out numbers and times as they would be spoken. ' +
+  'Use only facts in the source. Never invent deadlines, numbers or system steps; where something important is missing write [CONFIRM: what to check] instead. ' +
+  (style === 'scout' ? "The narrator is Scout, WSI's friendly puppy mascot: warm, upbeat, first person (\"Let's fetch...\"), at most one or two light dog puns, but procedures stay exact and plain." : 'The narrator is a clear, friendly, professional voice.');
 const AI_SPEC = 'You write short workplace training modules for WSI, a staffing company. Return ONLY a JSON object {"lessons": [...]} and nothing else. Lesson shapes: ' +
   '{"type":"text","title":"","mins":3,"paras":["paragraph"],"bullets":[["heading","detail"]]} | ' +
   '{"type":"steps","title":"","mins":3,"intro":"","steps":[{"title":"","text":""}]} | ' +
@@ -1987,7 +2046,7 @@ const parseVid = (v) => { v = v || ''; if (v.startsWith('upload:')) { const [k, 
 const toEmbed = (u) => { let m = u.match(/youtube\.com\/watch\?v=([\w-]+)/) || u.match(/youtu\.be\/([\w-]+)/) || u.match(/youtube\.com\/shorts\/([\w-]+)/); if (m) return 'https://www.youtube.com/embed/' + m[1]; m = u.match(/vimeo\.com\/(\d+)/); if (m && !/player\.vimeo/.test(u)) return 'https://player.vimeo.com/video/' + m[1]; m = u.match(/loom\.com\/share\/(\w+)/); if (m) return 'https://www.loom.com/embed/' + m[1]; return u; };
 const fmtSize = (n) => n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n > 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
 const OVR = 'wsi-module-overrides';
-const TYPES = [['text', 'Reading'], ['steps', 'Step-by-step'], ['flashcards', 'Flashcards'], ['scenario', 'Scenario'], ['quiz', 'Quiz'], ['resources', 'Resources'], ['form', 'Survey form'], ['link', 'Outside training']];
+const TYPES = [['text', 'Reading'], ['steps', 'Step-by-step'], ['flashcards', 'Flashcards'], ['scenario', 'Scenario'], ['quiz', 'Quiz'], ['resources', 'Resources'], ['form', 'Survey form'], ['link', 'Outside training'], ['video', 'Video (Scout or animated)']];
 const TYPE_LABEL = Object.fromEntries(TYPES);
 const NEW_LESSON = {
   text: () => ({ type: 'text', title: 'New reading', mins: 3, paras: [''] }),
@@ -1998,6 +2057,7 @@ const NEW_LESSON = {
   resources: () => ({ type: 'resources', title: 'Resources', mins: 1, items: [{ title: '', meta: 'PDF', href: '' }] }),
   form: () => ({ type: 'form', title: 'Survey', mins: 5, url: '', nameEntry: '', intro: '', questions: [{ q: 'How is it going so far?', kind: 'scale' }, { q: 'Anything we could do better?', kind: 'text' }] }),
   link: () => ({ type: 'link', title: 'Outside training', mins: 15, url: '', desc: '', proof: 'confirm' }),
+  video: () => (window.WSIVideo ? WSIVideo.sample() : { type: 'video', title: 'Video lesson', mins: 3, style: 'scout', voiceover: true, scenes: [] }),
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const getAt = (o, p) => p.reduce((a, k) => (a == null ? a : a[k]), o);
@@ -2237,6 +2297,86 @@ class Component extends DCLogic {
   logAudit(moduleId, title, action, detail) {
     const by = (ACCOUNTS[this.state.role] || {}).name || 'Unknown';
     this.setState(st => ({ audit: [{ moduleId, title, by, at: Date.now(), action, detail }, ...(st.audit || [])].slice(0, 500) }));
+  }
+  videoEd(L, li, b, lp, lines, d, E) {
+    const s = this.state, sc = L.scenes || [];
+    const setL = (fn) => this.edit(dd => { const l = dd.lessons[li]; l.scenes = l.scenes || []; fn(l); });
+    const motion = L.style === 'motion';
+    const vs = window.WSIVideo ? WSIVideo.voiceList() : [];
+    if (!this._voiceHook && window.WSIVideo) { this._voiceHook = true; window.addEventListener('wsi-voices', () => this.forceUpdate()); }
+    const VP = s.vidPrev && s.vidPrev.li === li && s.vidPrev.id === E.id ? s.vidPrev : { n: 0, start: 0 };
+    const key = 'ed-' + E.id + '-' + li + '-' + VP.n;
+    window.WSIVideoData = window.WSIVideoData || {};
+    if (!window.WSIVideoData[key]) window.WSIVideoData[key] = { lesson: clone(L), start: VP.start || 0 };
+    const kb = (() => { try { return JSON.parse(localStorage.getItem('wsi-kb') || 'null') || window.WSI_KB_SEED || { sops: [] }; } catch (e) { return { sops: [] }; } })();
+    const VA = s.vidAi || {};
+    const ptsLabel = { title: 'Subtitle', bullets: 'Bullet points (one per line)', steps: 'Steps (one per line)', image: 'Text beside the image (one line per paragraph)', callout: 'Key point (line 1) and short label (line 2)' };
+    const upload = (i) => async (e) => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      try {
+        let url;
+        if (window.WSIStore && WSIStore.server) { const k = 'vid-' + Date.now().toString(36) + '-' + f.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').slice(-60); await WSIStore.putFile(k, f); url = WSIStore.fileUrl(k); }
+        else { if (f.size > 1.5e6) return this.toastMsg('In this preview, images must be under 1.5 MB. On the live site the limit is 5.5 MB.'); url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+        setL(l => { l.scenes[i].img = url; l.scenes[i].imgAlt = f.name.replace(/\.[^.]+$/, ''); });
+        this.toastMsg('Image added. Press Update preview to see it.');
+      } catch (err) { this.toastMsg("Couldn't upload that image: " + err.message); }
+    };
+    return {
+      eVideo: true, vStyleScout: !motion, vStyleMotion: motion,
+      vScoutBorder: !motion ? RED : LINE, vScoutBg: !motion ? TINT : '#FFFFFF', vMotionBorder: motion ? RED : LINE, vMotionBg: motion ? TINT : '#FFFFFF',
+      pickScout: () => setL(l => { l.style = 'scout'; }), pickMotion: () => setL(l => { l.style = 'motion'; l.scenes.forEach(x => { if (!x.anim) x.anim = 'rise'; }); }),
+      vVoiceover: L.voiceover !== false, toggleVoiceover: () => setL(l => { l.voiceover = l.voiceover === false; }),
+      vVoice: L.voice || '', onVoice: (e) => { const v = e.target.value; setL(l => { l.voice = v; }); },
+      vVoiceOptions: [{ value: '', label: 'Default voice' }, ...vs],
+      vRate: String(L.rate || 1), onRate: (e) => { const v = Number(e.target.value) || 1; setL(l => { l.rate = v; }); },
+      vRateOptions: [{ value: '0.9', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.1', label: 'Faster' }],
+      vVoiceNote: (window.WSIVideo && WSIVideo.hasSpeech() ? 'Voices come from each learner’s own browser, so they can sound a little different on different computers. ' : 'This browser has no built-in voices; captions still play. ') + (motion ? 'Without the voiceover, scenes advance at reading speed.' : 'Scout’s mouth moves in time with the voice.'),
+      vAiSrc: VA.src || 'module', onAiSrc: (e) => { const v = e.target.value; this.setState(st => ({ vidAi: { ...(st.vidAi || {}), src: v } })); },
+      vAiOptions: [{ value: 'module', label: 'Use this module’s other lessons' }, ...(kb.sops || []).map(x => ({ value: 'sop:' + x.id, label: 'SOP: ' + x.title }))],
+      vAiBusy: !!VA.busy, vAiCta: VA.busy ? 'Writing scenes…' : 'Draft scenes',
+      genVideo: () => this.genVideo(L, li, d, VA.src || 'module', kb),
+      vPrevKey: key, refreshPreview: () => this.setState({ vidPrev: { id: E.id, li, n: Date.now(), start: 0 } }),
+      vLayoutOptions: [['title', 'Title'], ['bullets', 'Bullet points'], ['steps', 'Numbered steps'], ['image', 'Image + text'], ['callout', 'Key point']].map(([value, label]) => ({ value, label })),
+      vAnimOptions: [['rise', 'Rise up'], ['slide', 'Slide in'], ['pop', 'Pop'], ['fade', 'Fade'], ['type', 'Typewriter heading']].map(([value, label]) => ({ value, label })),
+      vScenes: sc.map((x, i) => ({
+        num: i + 1, layout: b(lp('scenes', i, 'layout'), { out: (v) => v || 'bullets', in: (v) => v }), anim: b(lp('scenes', i, 'anim'), { out: (v) => v || 'rise', in: (v) => v }),
+        heading: b(lp('scenes', i, 'heading')), points: b(lp('scenes', i, 'points'), lines), narration: b(lp('scenes', i, 'narration')),
+        pointsLabel: ptsLabel[x.layout || 'bullets'] || 'Text', narrLabel: motion ? 'Voiceover and captions' : 'What Scout says (voiceover and speech bubble)',
+        isImage: x.layout === 'image', hasImg: !!x.img, imgSrc: x.img || '', imgCta: x.img ? 'Replace image' : 'Upload image', onImg: upload(i), clearImg: () => setL(l => { delete l.scenes[i].img; }),
+        onUp: () => setL(l => { if (i > 0) { const [m] = l.scenes.splice(i, 1); l.scenes.splice(i - 1, 0, m); } }), upDis: i === 0,
+        onDown: () => setL(l => { if (i < l.scenes.length - 1) { const [m] = l.scenes.splice(i, 1); l.scenes.splice(i + 1, 0, m); } }), downDis: i === sc.length - 1,
+        onDel: () => { if (confirm('Delete scene ' + (i + 1) + '?')) setL(l => { l.scenes.splice(i, 1); }); },
+        onPlay: () => this.setState({ vidPrev: { id: E.id, li, n: Date.now(), start: i } }),
+      })),
+      addScene: () => setL(l => { l.scenes.push({ layout: 'bullets', heading: 'New scene', points: [''], narration: '', anim: 'rise' }); }),
+    };
+  }
+  async genVideo(L, li, d, src, kb) {
+    const plain = (l) => [l.title, ...(l.paras || []), l.intro, ...((l.steps || []).map(x => x.title ? x.title + ': ' + (x.text || '') : x.prompt || '')), ...((l.cards || []).map(c => c.slice(1).join(' — '))), ...((l.questions || []).map(q => q.q + (q.o ? ' (answer: ' + q.o[q.a] + ')' : ''))), ...((l.bullets || []).map(x => Array.isArray(x) ? x.join(': ') : x)), l.outro].filter(Boolean).join('\n');
+    let source;
+    if (src.startsWith('sop:')) { const sop = (kb.sops || []).find(x => 'sop:' + x.id === src); if (!sop) return this.toastMsg('That SOP is no longer in the library'); source = 'SOP: ' + sop.title + '\n' + (sop.summary || '') + '\n' + (sop.body || '') + '\n' + (sop.text || ''); }
+    else source = 'Module: ' + (d.title || '') + '\n' + (d.summary || '') + '\n\n' + d.lessons.filter(l => l.type !== 'video').map(plain).join('\n\n');
+    source = source.slice(0, 40000);
+    if (!source.replace(/\s/g, '').length) return this.toastMsg('There is nothing to draft from yet');
+    if ((L.scenes || []).length && !confirm('Replace the current scenes with an AI draft?')) return;
+    const style = L.style === 'motion' ? 'motion' : 'scout';
+    this.setState(st => ({ vidAi: { ...(st.vidAi || {}), busy: true } }));
+    try {
+      let txt;
+      if (window.WSIStore && WSIStore.server) {
+        const r = await fetch('/api/ai-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source, mode: 'video', style }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'error ' + r.status); txt = JSON.stringify(j);
+      } else if (window.claude && window.claude.complete) {
+        txt = await window.claude.complete({ max_tokens: 4000, system: VIDEO_SPEC(style), messages: [{ role: 'user', content: source }] });
+      } else throw new Error("it isn't available here. It works on the Netlify site once the AI key is added.");
+      const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+      const LAY = ['title', 'bullets', 'steps', 'image', 'callout'], AN = ['rise', 'slide', 'pop', 'fade', 'type'];
+      const scenes = (o.scenes || []).slice(0, 12).map(x => ({ layout: LAY.includes(x.layout) ? x.layout : 'bullets', heading: String(x.heading || '').slice(0, 120), points: (Array.isArray(x.points) ? x.points : []).map(p => String(p).slice(0, 200)).slice(0, 6), narration: String(x.narration || '').slice(0, 800), anim: AN.includes(x.anim) ? x.anim : 'rise' }));
+      if (!scenes.length) throw new Error('the AI reply had no scenes');
+      this.edit(dd => { const l = dd.lessons[li]; l.scenes = scenes; const words = scenes.reduce((t, x) => t + x.narration.split(/\s+/).length, 0); l.mins = Math.max(1, Math.round(words / 150)); });
+      this.setState(st => ({ vidAi: { ...(st.vidAi || {}), busy: false }, vidPrev: { id: st.editing && st.editing.id, li, n: Date.now(), start: 0 } }));
+      this.toastMsg(scenes.length + ' scenes drafted. Check every fact before you publish.');
+    } catch (err) { this.setState(st => ({ vidAi: { ...(st.vidAi || {}), busy: false } })); this.toastMsg("Couldn't draft the video: " + err.message); }
   }
   async aiDraft(n) {
     const src = 'Module title: ' + n.title + '\nShort description: ' + (n.summary || '') + '\n\nSource material:\n' + (n.notes || '(none pasted; use the attached document)');
@@ -3186,7 +3326,7 @@ class Component extends DCLogic {
       newLessonType: s.newLessonType, onNewLessonType: (e) => this.setState({ newLessonType: e.target.value }),
       addLesson: () => this.setState(st => { const dd = clone(st.editing.draft); dd.lessons.push(NEW_LESSON[st.newLessonType]()); return { editing: { ...st.editing, draft: dd, li: dd.lessons.length - 1, dirty: true } }; }),
       noLesson: !L, hasLesson: !!L, onImgDragOver: (e) => e.preventDefault(),
-      addLessonButtons: [['text', 'Add reading'], ['steps', 'Add step-by-step'], ['flashcards', 'Add flashcards'], ['scenario', 'Add scenario'], ['quiz', 'Add knowledge check'], ['resources', 'Add resources'], ['link', 'Add outside training link'], ['form', 'Add survey form']].map(([t, label]) => ({ label,
+      addLessonButtons: [['video', 'Add video'], ['text', 'Add reading'], ['steps', 'Add step-by-step'], ['flashcards', 'Add flashcards'], ['scenario', 'Add scenario'], ['quiz', 'Add knowledge check'], ['resources', 'Add resources'], ['link', 'Add outside training link'], ['form', 'Add survey form']].map(([t, label]) => ({ label,
         onClick: () => this.setState(st => { const dd = clone(st.editing.draft); const at = dd.lessons.length ? Math.min(Math.max(0, st.editing.li), dd.lessons.length - 1) + 1 : 0; dd.lessons.splice(at, 0, NEW_LESSON[t]()); return { editing: { ...st.editing, draft: dd, li: at, dirty: true } }; }) })),
       edHistory: (s.audit || []).filter(x => x.moduleId === E.id).slice(0, 8).map(x => ({ when: fmtTs(x.at), by: x.by, action: x.action, detail: x.detail || '' })),
       edNoHistory: !(s.audit || []).some(x => x.moduleId === E.id),
@@ -3194,6 +3334,7 @@ class Component extends DCLogic {
     if (!L) return v;
     Object.assign(v, {
       lessonNumE: li + 1, lessonTypeLabel: TYPE_LABEL[L.type],
+      ...(L.type === 'video' ? this.videoEd(L, li, b, lp, lines, d, E) : { eVideo: false }),
       eText: L.type === 'text', eSteps: L.type === 'steps', eFlash: L.type === 'flashcards', eScen: L.type === 'scenario', eQuiz: L.type === 'quiz', eRes: L.type === 'resources',
       ...(() => {
         const pv = parseVid(L.video);
