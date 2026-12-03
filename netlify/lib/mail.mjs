@@ -1,7 +1,11 @@
 // Shared email helpers: sender name, Cc/Bcc lists and Eastern-time schedule checks.
 export const OK_DOMAIN = /@(wsitalent\.com|cjsearchgroup\.com)$/i;
 export const list = (v) => String(v || '').split(/[,;\s]+/).map(x => x.trim()).filter(x => OK_DOMAIN.test(x));
-export const fromHeader = (name, user) => `${String(name || process.env.EMAIL_FROM_NAME || 'WSI Training').replace(/[<>"\r\n]/g, '').slice(0, 80) || 'WSI Training'} <${user}>`;
+// The address people see. EMAIL_FROM_ADDRESS (e.g. training@wsitalent.com) must be set up as a "Send mail as"
+// address on the GMAIL_USER account; otherwise Gmail shows the GMAIL_USER address instead.
+export const fromAddress = (user) => (process.env.EMAIL_FROM_ADDRESS || '').trim() || user;
+export const fromHeader = (name, user) => `${String(name || process.env.EMAIL_FROM_NAME || 'WSI Training').replace(/[<>"\r\n]/g, '').slice(0, 80) || 'WSI Training'} <${fromAddress(user)}>`;
+export const replyTo = (user) => fromAddress(user);
 // Cc: the template's list if it has one (an empty list means no Cc); older data falls back to copying the training inbox.
 export const ccFor = (cfg, to, user) => {
   const raw = cfg && cfg.cc != null ? list(cfg.cc) : [user];
