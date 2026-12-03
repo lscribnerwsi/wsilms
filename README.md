@@ -11,8 +11,22 @@ This folder is the deployable site. Training data (modules, edits, roles, people
 - `netlify/functions/overdue-reminders.mjs` – sends overdue emails automatically, weekdays at 9am Eastern
 - `netlify/functions/new-week-emails.mjs` – emails learners when a new week of their learning path opens, weekdays at 9am Eastern
 - `netlify/functions/ai-draft.mjs` – drafts module lessons (and video scenes) from an SOP with AI
+- `netlify/functions/tts.mjs` – natural Google voices for video lessons (optional)
+- `netlify/functions/me.mjs`, `identity-signup.mjs` and `netlify/lib/auth.mjs` – Google sign-in checks
+- `wsi-auth.js` – the Google sign-in screen and session
 - `netlify.toml` – tells Netlify where everything is
 - `package.json` – the libraries the functions need
+
+## Google sign-in (Netlify Identity)
+
+With Identity turned on, the site is the real version: everyone signs in with their WSI Google account (@wsitalent.com or @cjsearchgroup.com). Learners see only their own training, under their Google name. Admins, and branch managers on the app's branch manager list (matched by email), get the Manager & admin view. The server functions check the sign-in, so data, files and emails can't be reached without logging in. Without Identity (for example in the design preview) the site runs as the prototype.
+
+1. **Identity → Registration → Configure:** set Registration to **Open** (the site itself turns away non-WSI accounts). Keep Google under External providers.
+2. **Site configuration → Environment variables:** add `ADMIN_EMAILS` = the admins' emails, separated by commas (e.g. `katelyn.drummond@wsitalent.com, lindsey.scribner@wsitalent.com`). If it's not set, those two are the admins. Branch managers come from the branch manager list in the app (matched by email).
+3. In Google Cloud (the OAuth client used for Netlify's Google provider), the **Authorized redirect URI** must be `https://<your-site>.netlify.app/.netlify/identity/callback`.
+4. Deploy, open the site and click **Sign in with Google**.
+
+Learner progress is saved under the person's Google name, so make sure names in the People list match how people's Google accounts are named.
 
 ## Deploy (one time, about 15 minutes)
 
@@ -47,11 +61,24 @@ If IT would rather not use an app password, the same functions can send through 
 2. In Netlify environment variables, add `ANTHROPIC_API_KEY`. Optionally set `ANTHROPIC_MODEL` (default `claude-haiku-4-5`, which is fast; a Sonnet model writes better drafts but can take longer).
 3. Redeploy. In Add module, tick **Draft lessons with AI**, then paste the SOP text or attach a PDF under 4 MB.
 
+## Turn on natural voices for videos (optional)
+
+Video lessons can use Google's natural "Chirp 3: HD" voices (30 voices) instead of the robotic browser voices. The first 1 million characters each month are free (roughly 370 three-minute videos). Each line is generated once and saved, so learners replaying a video cost nothing extra.
+
+1. Go to **console.cloud.google.com** and sign in with a WSI Google account. Create a project (e.g. `WSI Learning`).
+2. **Billing → Link a billing account** (Google asks for a card even when you stay in the free tier). Optional but recommended: **Billing → Budgets & alerts → Create budget** of $5 so you're emailed if usage ever costs money.
+3. **APIs & Services → Library**, search **Cloud Text-to-Speech API**, click **Enable**.
+4. **APIs & Services → Credentials → Create credentials → API key**. Click the new key → **API restrictions → Restrict key → Cloud Text-to-Speech API** → Save.
+5. In Netlify: **Site configuration → Environment variables**, add `GOOGLE_TTS_API_KEY` = the key. Then **Deploys → Trigger deploy**.
+6. In a video lesson's editor, open **Voice**, pick a voice marked "natural" and click **Hear this voice**.
+
+Until the key is added, videos fall back to browser voices automatically. `netlify/functions/tts.mjs` makes the voices and saves them in the `wsi-tts` Blobs store.
+
 ## Before real use
 
 - **Sample data:** open `wsi-store.js` and change `var SAMPLE_DATA = true;` to `false` to start without the sample people and assignments.
 - **Completions:** learners no longer press "Send to WSI". Completions show on the Dashboard as soon as the last lesson is finished.
-- **No sign-in yet:** anyone with the link can open the manager view and change data. Keep the URL internal until Google sign-in is added. As a stopgap, Netlify's site password (Site configuration → Access & security, on paid plans) puts one shared password on the whole site.
+- **Sign-in:** see "Google sign-in" above. Sample people and assignments are now off by default for new data; remove any sample people already saved under People.
 
 ## Limits to know
 
@@ -61,6 +88,11 @@ If IT would rather not use an app password, the same functions can send through 
 - Learner progress is matched to people in the People list by full name. Associates without a WSI account are saved by the name they type.
 
 ## New in this version
+
+- **Google sign-in:** real accounts instead of the prototype "Continue as" picker; learners see only their own training; admins from `ADMIN_EMAILS`.
+
+- **Natural voices for videos** (Google Chirp 3: HD, 30 voices) with a **Hear this voice** button; Scout's mouth follows the real audio. See "Turn on natural voices" above.
+- **AI drafting no longer times out:** modules are drafted as a short plan, then each lesson separately.
 
 - **Video lessons** (module editor → Add video): choose **Scout narrates** or **Animated graphics**, edit each scene (layout, on-screen text, narration, image, animation), preview it, or let AI draft the scenes from the module or an SOP. Narration uses each learner's browser voices; captions are built in. `wsi-video.js` is the player.
 - **Navigation:** top tabs are Dashboard · People · Modules · SOP Library · Ninjio · Admin, each with a side menu. Assignments sits under Dashboard; Surveys, Emails, Archive and Training Schedules sit under Admin.

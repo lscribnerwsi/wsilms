@@ -52,6 +52,7 @@
     '.wv-cap{position:absolute;left:4cqw;right:4cqw;bottom:2.4cqw;display:none;justify-content:center;pointer-events:none}' +
     '.wv-cap span{max-width:100%;padding:.8cqw 1.6cqw;border-radius:1cqw;background:rgba(38,38,38,.88);color:#fff;font-size:1.8cqw;line-height:1.4;font-weight:600;text-align:center}' +
     '.wv-capon.wv-s-motion .wv-cap.wv-has{display:flex}' +
+    '.wv-ai{position:absolute;left:1.6cqw;top:1.4cqw;z-index:2;padding:.3cqw 1cqw;border-radius:9px;background:rgba(38,38,38,.08);color:#3F4040;font-size:1.3cqw;font-weight:700}' +
     '.wv-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.4cqw;background:rgba(255,255,255,.72);border:0;width:100%;cursor:pointer;font:inherit;color:' + INK + '}' +
     '.wv-over b{display:flex;align-items:center;justify-content:center;width:10cqw;height:10cqw;border-radius:50%;background:' + RED + ';color:#fff;box-shadow:0 1cqw 3cqw rgba(38,38,38,.25)}' +
     '.wv-over span{font-size:2cqw;font-weight:800}' +
@@ -91,6 +92,17 @@
   var sentences = function (t) { t = String(t || '').replace(/\s+/g, ' ').trim(); if (!t) return []; var out = t.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [t]; return out.map(function (x) { return x.trim(); }).filter(Boolean); };
   var hasSpeech = function () { return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'; };
 
+  // Natural voices (Google Chirp 3: HD) come from the site's /api/tts function; each line is fetched once and reused.
+  var GVOICES = { female: ['Achernar', 'Aoede', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Gacrux', 'Kore', 'Laomedeia', 'Leda', 'Pulcherrima', 'Sulafat', 'Vindemiatrix', 'Zephyr'], male: ['Achird', 'Algenib', 'Algieba', 'Alnilam', 'Charon', 'Enceladus', 'Fenrir', 'Iapetus', 'Orus', 'Puck', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Umbriel', 'Zubenelgenubi'] };
+  var ttsCache = {}, ttsDown = null;
+  function tts(text, voice, rate) {
+    var k = voice + '|' + rate + '|' + text;
+    if (!ttsCache[k]) ttsCache[k] = fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, voice: 'en-US-Chirp3-HD-' + voice, rate: rate }) })
+      .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error(j.error || 'voice error ' + r.status); e.status = r.status; throw e; }); return r.blob(); })
+      .then(function (b) { return URL.createObjectURL(b); })
+      .catch(function (e) { delete ttsCache[k]; if (e.status === 501 || e.status === 404 || e.status === 400) ttsDown = e.message; throw e; });
+    return ttsCache[k];
+  }
   function voices() { return hasSpeech() ? window.speechSynthesis.getVoices() : []; }
   function pickVoice(name) {
     var vs = voices(); if (!vs.length) return null;
@@ -119,7 +131,7 @@
     root.className = 'wv wv-s-' + style + (style === 'scout' ? ' wv-scout-on' : '') + ' wv-capon';
     root.innerHTML = '<div class="wv-stage" role="region" aria-label="' + esc(L.title || 'Video lesson') + '">' +
       (style === 'motion' ? '<div class="wv-bg"><i style="width:30cqw;height:30cqw;left:-8cqw;top:-10cqw"></i><i style="width:18cqw;height:18cqw;right:-4cqw;bottom:-6cqw;animation-duration:18s;background:#262626"></i><i style="width:8cqw;height:8cqw;right:18cqw;top:8cqw;animation-duration:11s"></i></div>' : '') +
-      '<div class="wv-scene"></div><div class="wv-scout"><div class="wv-bubble" aria-live="polite"></div>' + SCOUT + '</div><div class="wv-cap" aria-live="polite"><span></span></div>' +
+      (L.voiceEngine === 'google' ? '<span class="wv-ai">AI voice</span>' : '') + '<div class="wv-scene"></div><div class="wv-scout"><div class="wv-bubble" aria-live="polite"></div>' + SCOUT + '</div><div class="wv-cap" aria-live="polite"><span></span></div>' +
       '<button type="button" class="wv-over"><b>' + ICON.big + '</b><span>Play video</span></button></div>' +
       '<div class="wv-ctrl"><button type="button" class="wv-btn" data-a="prev" aria-label="Previous scene">' + ICON.prev + '</button><button type="button" class="wv-btn" data-a="play" aria-label="Play">' + ICON.play + '</button><button type="button" class="wv-btn" data-a="next" aria-label="Next scene">' + ICON.next + '</button>' +
       '<div class="wv-prog"></div><span class="wv-count"></span>' +
@@ -127,10 +139,12 @@
     el.appendChild(root);
     var q = function (s) { return root.querySelector(s); };
     var stage = q('.wv-stage'), sceneEl = q('.wv-scene'), bubble = q('.wv-bubble'), cap = q('.wv-cap'), capT = q('.wv-cap span'), over = q('.wv-over'), scout = q('.wv-scout'), prog = q('.wv-prog'), count = q('.wv-count'), playBtn = q('[data-a="play"]');
+    var natural = function () { return L.voiceEngine === 'google' && !!L.gVoice && !ttsDown && location.protocol !== 'file:'; };
+    var audio = null, actx = null, raf = 0;
     var timers = [];
     var clearT = function () { timers.forEach(clearTimeout); timers = []; };
     var later = function (fn, ms) { var t = setTimeout(function () { if (!self.dead) fn(); }, ms); timers.push(t); return t; };
-    var stopSpeech = function () { if (hasSpeech()) try { window.speechSynthesis.cancel(); } catch (e) {} scout.classList.remove('wv-flap'); };
+    var stopSpeech = function () { if (hasSpeech()) try { window.speechSynthesis.cancel(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} audio = null; } cancelAnimationFrame(raf); scout.classList.remove('wv-flap'); };
 
     function caption(text) {
       bubble.textContent = text || ''; bubble.classList.toggle('wv-has', !!text && st.cc);
@@ -177,12 +191,37 @@
         if (self.dead || token !== st.token || finished) return; finished = true; scout.classList.remove('wv-flap');
         var left = minMs - (Date.now() - t0); if (left > 0) later(function () { if (token === st.token) done(); }, left); else done();
       };
-      if (!st.sound || !hasSpeech()) {
+      if (!st.sound || (!hasSpeech() && !natural())) {
         var words = text.split(/\s+/).length, dur = Math.max(1800, words * 380);
         var flap = function () { if (self.dead || token !== st.token || !st.playing) return; scout.classList.toggle('wv-flap'); later(flap, 140); };
         if (st.sound && style === 'scout') flap();
         later(fin, dur); return;
       }
+      if (natural()) {
+        var rate = Number(L.rate) || 1;
+        return tts(text, L.gVoice, rate).then(function (url) {
+          if (self.dead || token !== st.token) return;
+          var a = new Audio(url); audio = a;
+          a.onended = function () { cancelAnimationFrame(raf); fin(); };
+          a.onerror = function () { cancelAnimationFrame(raf); browserSpeak(text, token, fin); };
+          if (style === 'scout') {
+            try {
+              actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+              if (actx.state === 'suspended') actx.resume();
+              var src = actx.createMediaElementSource(a), an = actx.createAnalyser(); an.fftSize = 512;
+              src.connect(an); an.connect(actx.destination);
+              var buf = new Uint8Array(an.fftSize);
+              var tick = function () { if (self.dead || token !== st.token || audio !== a) return; an.getByteTimeDomainData(buf); var sum = 0; for (var i = 0; i < buf.length; i++) { var x = (buf[i] - 128) / 128; sum += x * x; } scout.classList.toggle('wv-flap', Math.sqrt(sum / buf.length) > 0.045); raf = requestAnimationFrame(tick); };
+              tick();
+            } catch (e) {}
+          }
+          a.play().catch(function () { browserSpeak(text, token, fin); });
+        }, function () { if (!self.dead && token === st.token) browserSpeak(text, token, fin); });
+      }
+      browserSpeak(text, token, fin);
+    }
+    function browserSpeak(text, token, fin) {
+      if (!hasSpeech()) { later(fin, Math.max(1800, text.split(/\s+/).length * 380)); return; }
       var u = new SpeechSynthesisUtterance(text), v = pickVoice(L.voice);
       if (v) u.voice = v; u.rate = Number(L.rate) || 1; u.pitch = style === 'scout' ? 1.1 : 1;
       var boundary = false;
@@ -203,6 +242,7 @@
           return later(function () { if (!st.playing) return; if (st.i < scenes.length - 1) { st.i++; st.s = 0; st.token++; showScene(true); runScene(); } else { st.playing = false; st.ended = true; caption(''); over.style.display = 'flex'; over.querySelector('span').textContent = 'Watch again'; renderProg(); } }, 700);
         }
         st.s = k; caption(ss[k].trim()); revealFor(k, ss.length);
+        if (natural() && st.sound) { var nx = ss[k + 1] || (scenes[st.i + 1] && sentences(scenes[st.i + 1].narration)[0]); if (nx) tts(nx, L.gVoice, Number(L.rate) || 1).catch(function () {}); }
         speak(ss[k], function () { go(k + 1); });
       };
       later(function () { go(st.s || 0); }, 450);
@@ -252,9 +292,11 @@
   window.WSIVideo = {
     scan: scan,
     hasSpeech: hasSpeech,
+    naturalVoices: function () { return GVOICES.female.map(function (n) { return { value: 'g:' + n, label: n + ' (female, natural)' }; }).concat(GVOICES.male.map(function (n) { return { value: 'g:' + n, label: n + ' (male, natural)' }; })).sort(function (a, b) { return a.label.localeCompare(b.label); }); },
+    tts: tts, naturalProblem: function () { return ttsDown; },
     voiceList: function () { return voices().filter(function (v) { return /^en/i.test(v.lang); }).map(function (v) { return { value: v.name, label: v.name.replace(/^Microsoft |^Google /, '') + ' (' + v.lang + ')' }; }); },
     sample: function () {
-      return { type: 'video', title: 'Video lesson', mins: 3, style: 'scout', voiceover: true, voice: '', rate: 1, scenes: [
+      return { type: 'video', title: 'Video lesson', mins: 3, style: 'scout', voiceover: true, voice: '', voiceEngine: 'google', gVoice: 'Puck', rate: 1, scenes: [
         { layout: 'title', heading: 'Welcome!', points: ['A quick walkthrough from Scout'], narration: "Hi, I'm Scout! Let's fetch the important parts of this training together.", anim: 'rise' },
         { layout: 'bullets', heading: 'What you will learn', points: ['The first thing to know', 'The second thing to know', 'Where to get help'], narration: 'Here is what we will cover. First, the first thing to know. Then the second. And finally, where to get help.', anim: 'slide' },
         { layout: 'callout', heading: 'Remember', points: ['Key takeaway', 'One short line that explains it'], narration: 'If you remember one thing, make it this.', anim: 'pop' },

@@ -1,6 +1,7 @@
 // Checks a learner's uploaded screenshot against the example screenshot set in the module.
 // Needs ANTHROPIC_API_KEY (same key as AI drafting).
 import { getStore } from '@netlify/blobs';
+import { getUser, deny } from '../lib/auth.mjs';
 
 const KEY_OK = /^[a-z0-9._-]{1,120}$/i;
 const toPart = async (store, key) => {
@@ -15,6 +16,8 @@ const toPart = async (store, key) => {
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  const me = await getUser(req);
+  if (!me) return deny(401);
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return Response.json({ error: 'AI is not set up' }, { status: 501 });
   const { upload, example, expect = '', question = '' } = await req.json().catch(() => ({}));

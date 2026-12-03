@@ -10,6 +10,7 @@
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<script src="wsi-auth.js"></script>
 <script src="wsi-store.js"></script>
 <script src="wsi-assets.js"></script>
 <script src="modules.js"></script>
@@ -18,6 +19,7 @@
 <script src="wsi-schedule-doc.js"></script>
 <script src="wsi-schedule-import.js"></script>
 <script src="wsi-video.js"></script>
+<script src="wsi-kb-text.js"></script>
 <style>
 body { margin: 0; background: #F5F5F4; color: #262626; font-family: 'Open Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: #C62B1C; } a:hover { color: #9E2216; }
@@ -62,7 +64,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
           <img src="wsi-logo.png" data-wsi-logo="1" alt="WSI" style="height: 40px;">
           <span style="width: 1px; height: 28px; background: #E3E3E1;"></span>
           <span style="font-size: 17px; font-weight: 700; color: #5C5D5D;">Learning</span>
-          <span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.11.20-r3</span>
+          <span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.12.03-r1</span>
         </div>
         <sc-if value="{{ isStaffView }}" hint-placeholder-val="{{ false }}">
           <nav style="display: flex; gap: 2px; flex-wrap: wrap;">
@@ -76,7 +78,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
         <span style="padding: 4px 12px; border-radius: 999px; background: #FDECE9; color: #9E2216; font-size: 12px; font-weight: 700;">{{ me.roleLabel }}</span>
         <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: #262626; color: #FFFFFF; font-weight: 700; font-size: 13px;">{{ me.initials }}</span>
         <span style="display: flex; flex-direction: column; line-height: 1.3;"><span style="font-size: 14px; font-weight: 700;">{{ me.name }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ me.email }}</span></span>
-        <button onClick="{{ signOut }}" style="padding: 6px 10px; border: 0; background: none; font: inherit; font-size: 13px; color: #5C5D5D; cursor: pointer; text-decoration: underline;">Switch account</button>
+        <button onClick="{{ signOut }}" style="padding: 6px 10px; border: 0; background: none; font: inherit; font-size: 13px; color: #5C5D5D; cursor: pointer; text-decoration: underline;">{{ signOutLabel }}</button>
       </div>
     </header>
   </sc-if>
@@ -1443,6 +1445,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end;">
                   <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Voice</span><select value="{{ vVoice }}" onChange="{{ onVoice }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vVoiceOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
                   <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Speed</span><select value="{{ vRate }}" onChange="{{ onRate }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ vRateOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                  <button onClick="{{ previewVoice }}" disabled="{{ vPreviewBusy }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 8px; border: 1.5px solid #262626; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>{{ vPreviewCta }}</button>
                   <label style="display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 13px; font-weight: 700; cursor: pointer;"><input type="checkbox" checked="{{ vVoiceover }}" onChange="{{ toggleVoiceover }}" style="width: 16px; height: 16px; accent-color: #EE3826;">Voiceover on</label>
                 </div>
                 <span style="font-size: 12px; line-height: 1.45; color: #5C5D5D;">{{ vVoiceNote }}</span>
@@ -2100,6 +2103,9 @@ class Component extends DCLogic {
       templates: TPL_DEFAULT, managers: MANAGERS_SEED, ninjio: [], recurring: [], ninjioEdits: {},
     }, saved, { templates: { ...TPL_DEFAULT, ...(saved.templates || {}) } }, saved.tab === 'insights' || saved.tab === 'progress' ? { tab: 'reports' } : {}, saved.foaV !== 1 ? (() => { const fix = (x) => typeof x === 'string' ? x.replace(/Front Office Assistant/g, 'Front Office Administrator') : x; const ue = {}; Object.entries(saved.userEdits || {}).forEach(([k, v]) => { ue[k] = { ...v, title: fix(v.title), promotions: (v.promotions || []).map(p => ({ ...p, from: fix(p.from), to: fix(p.to) })) }; if (!v.promotions) delete ue[k].promotions; if (v.title == null) delete ue[k].title; }); return { foaV: 1, ...(saved.userEdits ? { userEdits: ue } : {}) }; })() : {}, saved.branchV !== 1 ? (() => { const ue = { ...(saved.userEdits || {}) }; const setB = (id, b) => { ue[id] = { ...(ue[id] || {}), dept: b }; }; setB('w46', 'Kalamazoo'); setB('w33', 'Battle Creek'); const xu = (saved.extraUsers || []).map(u => /^kalen wells$/i.test(u.name.trim()) ? { ...u, dept: 'Battle Creek' } : u); xu.filter(u => /^kalen wells$/i.test(u.name.trim())).forEach(u => { if (ue[u.id]) setB(u.id, 'Battle Creek'); }); return { branchV: 1, userEdits: ue, extraUsers: xu }; })() : {}, { scope: '' }, saved.seedV !== 4 ? (() => { const pv = saved.paths || PATHS_SEED, as = (saved.assignments || []).filter(x => !(x.userId === 'w46' && x.pathId && x.pathId !== 'p5' && (pv.find(p => p.id === x.pathId) || {}).kind === 'Promotion' && !(x.progress >= 100))); const seed = SEED_V3(), moved = as.map(x => { const sd = seed.find(y => y.userId === 'w46' && y.userId === x.userId && y.moduleId === x.moduleId); return sd && x.pathId !== 'p5' && !(x.progress >= 100) ? { ...x, pathId: 'p5', week: sd.week, opens: sd.opens, due: sd.due } : x; }); as.length = 0; as.push(...moved); const add = seed.filter(a => !as.some(x => x.userId === a.userId && x.moduleId === a.moduleId)); return { seedV: 4, paths: pv.some(p => p.id === 'p5') ? pv : [...pv, PATHS_SEED.find(p => p.id === 'p5')], assignments: [...as, ...add], userEdits: { ...(saved.userEdits || {}), w33: { ...((saved.userEdits || {}).w33 || {}), start: ((saved.userEdits || {}).w33 || {}).start || '2026-10-05' } } }; })() : {}, saved.promoV !== 1 ? (() => { const ue = { ...(saved.userEdits || {}) }; if (saved.seedV !== 4) ue.w33 = { ...(ue.w33 || {}), start: (ue.w33 || {}).start || '2026-10-05' }; const m = { ...(ue.w46 || {}) }; if (!m.promotions) m.promotions = [{ id: 'pr-maddie', date: '2026-10-12', from: 'Front Office Administrator', to: 'Staffing Coordinator' }]; if (saved.branchV !== 1) { m.dept = 'Kalamazoo'; ue.w33 = { ...(ue.w33 || {}), dept: 'Battle Creek' }; } ue.w46 = m; return { promoV: 1, userEdits: ue }; })() : {}, saved.rolesV !== 2 ? { roles: (saved.roles || ROLES_SEED).filter(r => ROLE_KEEP.includes(r.title)).concat(ROLES_SEED.filter(r => !(saved.roles || []).some(x => x.title === r.title))).filter((r, i, arr) => arr.findIndex(x => x.title === r.title) === i), groups: (saved.groups || GROUPS_SEED).map(g => ({ ...g, roles: (g.roles || []).filter(t => ROLE_KEEP.includes(t)) })), rolesV: 2 } : {}, saved.tab === 'scores' ? { tab: 'reports' } : saved.tab === 'roles' ? { tab: 'groups' } : {}, { pathDlg: null, mail: null, aiBusy: false, mailSending: false, customModules: (() => { try { return JSON.parse(localStorage.getItem('wsi-custom-modules') || '[]'); } catch (e) { return []; } })(), dialog: null, emp: {}, nm: {}, editing: null, delId: null, newLessonType: 'text', hidden: (() => { try { return JSON.parse(localStorage.getItem('wsi-hidden-modules') || '[]'); } catch (e) { return []; } })(), overrides: (() => { try { return JSON.parse(localStorage.getItem(OVR) || '{}'); } catch (e) { return {}; } })(), toast: null, assignTarget: null, detailId: null, draft: { mods: {}, due: plus(14), notify: true } });
     Object.assign(this.state, this.pathMigrate(this.state));
+    // Signed in with Google: the account decides the view; the "Continue as" picker is only for the prototype.
+    const AU = window.WSIAuth && window.WSIAuth.enabled && window.WSIAuth.user;
+    if (AU) { const em = AU.email; const bm = (this.state.managers || []).find(m => (m.emails || []).some(e => String(e).toLowerCase() === em)); this.state.role = em === ACCOUNTS.manager.email ? 'manager' : AU.isAdmin ? 'admin' : bm ? 'bm:' + bm.branch : null; }
   }
   componentWillUnmount() { if (window.__wsiOpenSops === this._openSops) delete window.__wsiOpenSops; }
   componentDidMount() {
@@ -2326,11 +2332,14 @@ class Component extends DCLogic {
       vScoutBorder: !motion ? RED : LINE, vScoutBg: !motion ? TINT : '#FFFFFF', vMotionBorder: motion ? RED : LINE, vMotionBg: motion ? TINT : '#FFFFFF',
       pickScout: () => setL(l => { l.style = 'scout'; }), pickMotion: () => setL(l => { l.style = 'motion'; l.scenes.forEach(x => { if (!x.anim) x.anim = 'rise'; }); }),
       vVoiceover: L.voiceover !== false, toggleVoiceover: () => setL(l => { l.voiceover = l.voiceover === false; }),
-      vVoice: L.voice || '', onVoice: (e) => { const v = e.target.value; setL(l => { l.voice = v; }); },
-      vVoiceOptions: [{ value: '', label: 'Default voice' }, ...vs],
+      vVoice: L.voiceEngine === 'google' && L.gVoice ? 'g:' + L.gVoice : (L.voice ? 'b:' + L.voice : 'b:'),
+      onVoice: (e) => { const v = e.target.value; setL(l => { if (v.startsWith('g:')) { l.voiceEngine = 'google'; l.gVoice = v.slice(2); } else { l.voiceEngine = 'browser'; l.voice = v.slice(2); } }); },
+      vVoiceOptions: [...(window.WSIVideo && WSIVideo.naturalVoices ? WSIVideo.naturalVoices() : []), { value: 'b:', label: 'Browser voice: default (free, robotic)' }, ...vs.map(o => ({ value: 'b:' + o.value, label: 'Browser voice: ' + o.label }))],
+      vPreviewBusy: !!s.vidVoiceBusy, vPreviewCta: s.vidVoiceBusy ? 'Loading…' : 'Hear this voice',
+      previewVoice: () => this.previewVoice(L),
       vRate: String(L.rate || 1), onRate: (e) => { const v = Number(e.target.value) || 1; setL(l => { l.rate = v; }); },
       vRateOptions: [{ value: '0.9', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.1', label: 'Faster' }],
-      vVoiceNote: (window.WSIVideo && WSIVideo.hasSpeech() ? 'Voices come from each learner’s own browser, so they can sound a little different on different computers. ' : 'This browser has no built-in voices; captions still play. ') + (motion ? 'Without the voiceover, scenes advance at reading speed.' : 'Scout’s mouth moves in time with the voice.'),
+      vVoiceNote: (L.voiceEngine === 'google' && L.gVoice ? (window.WSIStore && WSIStore.server ? 'Natural voices come from Google and sound the same for every learner. Each line is generated once and saved. ' : 'Natural voices play on the live site once the Google key is added in Netlify; in this preview you’ll hear a browser voice instead. ') : 'Browser voices come from each learner’s own computer and can sound robotic. ') + (motion ? 'Without the voiceover, scenes advance at reading speed.' : 'Scout’s mouth moves in time with the voice.'),
       vAiSrc: VA.src || 'module', onAiSrc: (e) => { const v = e.target.value; this.setState(st => ({ vidAi: { ...(st.vidAi || {}), src: v } })); },
       vAiOptions: [{ value: 'module', label: 'Use this module’s other lessons' }, ...(kb.sops || []).map(x => ({ value: 'sop:' + x.id, label: 'SOP: ' + x.title }))],
       vAiBusy: !!VA.busy, vAiCta: VA.busy ? 'Writing scenes…' : 'Draft scenes',
@@ -2350,6 +2359,25 @@ class Component extends DCLogic {
       })),
       addScene: () => setL(l => { l.scenes.push({ layout: 'bullets', heading: 'New scene', points: [''], narration: '', anim: 'rise' }); }),
     };
+  }
+  async previewVoice(L) {
+    const sc = (L.scenes || []).find(x => (x.narration || '').trim());
+    const line = sc ? sc.narration.split(/(?<=[.!?])\s+/)[0] : "Hi, I'm Scout! Let's fetch the important parts of this training together.";
+    const rate = Number(L.rate) || 1;
+    if (this._prevAudio) { try { this._prevAudio.pause(); } catch (e) {} }
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+    if (L.voiceEngine === 'google' && L.gVoice) {
+      if (!(window.WSIStore && WSIStore.server)) return this.toastMsg('Natural voices play on the live site once the Google key is added in Netlify.');
+      this.setState({ vidVoiceBusy: true });
+      try { const url = await WSIVideo.tts(line, L.gVoice, rate); const a = new Audio(url); this._prevAudio = a; await a.play(); }
+      catch (err) { this.toastMsg("Couldn't play the Google voice: " + err.message); }
+      this.setState({ vidVoiceBusy: false });
+      return;
+    }
+    if (!window.speechSynthesis) return this.toastMsg('This browser has no built-in voices.');
+    const u = new SpeechSynthesisUtterance(line); u.rate = rate;
+    const v = speechSynthesis.getVoices().find(x => x.name === L.voice); if (v) u.voice = v;
+    speechSynthesis.speak(u);
   }
   async genVideo(L, li, d, src, kb) {
     const plain = (l) => [l.title, ...(l.paras || []), l.intro, ...((l.steps || []).map(x => x.title ? x.title + ': ' + (x.text || '') : x.prompt || '')), ...((l.cards || []).map(c => c.slice(1).join(' — '))), ...((l.questions || []).map(q => q.q + (q.o ? ' (answer: ' + q.o[q.a] + ')' : ''))), ...((l.bullets || []).map(x => Array.isArray(x) ? x.join(': ') : x)), l.outro].filter(Boolean).join('\n');
@@ -2379,17 +2407,32 @@ class Component extends DCLogic {
     } catch (err) { this.setState(st => ({ vidAi: { ...(st.vidAi || {}), busy: false } })); this.toastMsg("Couldn't draft the video: " + err.message); }
   }
   async aiDraft(n) {
-    const src = 'Module title: ' + n.title + '\nShort description: ' + (n.summary || '') + '\n\nSource material:\n' + (n.notes || '(none pasted; use the attached document)');
+    let notes = n.notes || '';
+    const f = this._sopFile;
+    // Read the attached document's text here in the browser; it is much faster for the AI than sending the PDF itself.
+    if (f && window.WSIKbText) { try { const t = await WSIKbText.fromFile(f); if (t && t.replace(/\s/g, '').length > 200) notes = (notes ? notes + '\n\n' : '') + t; } catch (e) {} }
+    const src = ('Module title: ' + n.title + '\nShort description: ' + (n.summary || '') + '\n\nSource material:\n' + (notes || '(none pasted; use the attached document)')).slice(0, 30000);
     if (window.WSIStore && WSIStore.server) {
-      const body = { source: src }, f = this._sopFile;
-      if (f && /pdf/.test(f.type)) {
+      let pdf = null;
+      if (f && /pdf/.test(f.type) && notes === (n.notes || '')) {
         if (f.size > 4e6) throw new Error('the PDF must be under 4 MB');
-        body.pdf = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+        pdf = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
       }
-      const r = await fetch('/api/ai-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'error ' + r.status);
-      return parseLessons(JSON.stringify(j));
+      const call = async (body) => {
+        const r = await fetch('/api/ai-draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: src, ...(pdf ? { pdf } : {}), ...body }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(r.status === 504 ? 'the AI took too long to answer' : (j.error || 'error ' + r.status));
+        return j;
+      };
+      const plan = await call({ mode: 'plan' }).catch(() => call({ mode: 'plan' }));
+      const items = (plan.lessons || []).filter(x => x && TYPE_LABEL[x.type]).slice(0, 6);
+      if (!items.length) throw new Error('no lesson plan came back');
+      this.toastMsg('Planned ' + items.length + ' lessons. Writing them now…');
+      const done = await Promise.all(items.map(it => call({ mode: 'lesson', lesson: it }).catch(() => call({ mode: 'lesson', lesson: it, short: true })).then(j => j.lesson, () => null)));
+      const ls = done.filter(l => l && TYPE_LABEL[l.type]).map(l => ({ mins: 3, ...l }));
+      if (!ls.length) throw new Error('the lessons could not be written. Try again in a minute');
+      if (ls.length < items.length) this.toastMsg((items.length - ls.length) + ' lesson(s) timed out and were left out. Add them by hand or try again.');
+      return ls;
     }
     if (window.claude && window.claude.complete) {
       if (!(n.notes || '').trim()) throw new Error('paste the SOP text or describe the training first');
@@ -3434,7 +3477,9 @@ class Component extends DCLogic {
     const win = this.props.newHireWindowDays ?? 60;
     const canAssign = s.role === 'manager' || s.role === 'admin';
     const bmM = String(s.role || '').startsWith('bm:') ? (s.managers || []).find(m => 'bm:' + m.branch === s.role) : null;
-    const meBase = bmM ? { name: bmM.names, email: bmM.emails[0], roleLabel: 'Branch manager · ' + bmM.branch, branch: bmM.branch } : s.role ? ACCOUNTS[s.role] : null;
+    const AUu = window.WSIAuth && window.WSIAuth.enabled && window.WSIAuth.user;
+    const meBase0 = bmM ? { name: bmM.names, email: bmM.emails[0], roleLabel: 'Branch manager · ' + bmM.branch, branch: bmM.branch } : s.role ? ACCOUNTS[s.role] : null;
+    const meBase = meBase0 && AUu ? { ...meBase0, name: AUu.name, email: AUu.email } : meBase0;
     const me = meBase ? { ...meBase, initials: ini(meBase.name), first: meBase.name.split(' ')[0] } : {};
     const modById = Object.fromEntries(MODULES.map(m => [m.id, m]));
     const PASS = this.props.passScore ?? 80;
@@ -3717,7 +3762,8 @@ class Component extends DCLogic {
       demoAccounts: [...Object.entries(ACCOUNTS).map(([k, a]) => ({ ...a, initials: ini(a.name), onClick: () => this.setState({ role: k, tab: 'reports' }) })),
         ...(s.managers || []).map(m => ({ name: m.names, email: m.emails[0] || '', roleLabel: 'Branch manager · ' + m.branch, initials: ini(m.names), onClick: () => this.setState({ role: 'bm:' + m.branch }) }))],
       googleSignIn: () => this.setState({ role: 'manager', tab: 'reports' }),
-      signOut: () => this.setState({ role: null, detailId: null, assignTarget: null, selected: {} }),
+      signOut: () => { if (window.WSIAuth && WSIAuth.enabled && WSIAuth.user) return WSIAuth.logout(); this.setState({ role: null, detailId: null, assignTarget: null, selected: {} }); },
+      signOutLabel: window.WSIAuth && WSIAuth.enabled && WSIAuth.user ? 'Sign out' : 'Switch account',
       ...this.navVals(s),
       learnerSummary: (openCount ? `You have ${openCount} training${openCount === 1 ? '' : 's'} to finish.` : "You're all caught up.") + (laterCount ? ` ${laterCount} more unlock${laterCount === 1 ? 's' : ''} in the coming weeks.` : ''),
       learnerItems,

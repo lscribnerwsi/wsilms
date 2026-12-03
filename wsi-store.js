@@ -4,7 +4,7 @@
 (function () {
   if (window.WSIStore) return;
   // Set to false before real use to start with no sample people or assignments.
-  var SAMPLE_DATA = true;
+  var SAMPLE_DATA = false;
 
   var SYNC = { 'wsi-admin-v5': 'admin-v5', 'wsi-schedule': 'schedule', 'wsi-custom-modules': 'custom-modules', 'wsi-module-overrides': 'module-overrides', 'wsi-hidden-modules': 'hidden-modules', 'wsi-kb': 'kb' };
   var LOCAL_ONLY_ADMIN = ['role', 'tab', 'filter', 'asgFilter'];
@@ -58,13 +58,16 @@
 
   var withTimeout = function (p, ms) { return Promise.race([p, new Promise(function (res) { setTimeout(function () { res('__timeout'); }, ms); })]); };
   var isFile = location.protocol === 'file:';
-  var health = isFile ? Promise.resolve(null) : withTimeout(fetch('/api/data/__health', { cache: 'no-store' })
+  // With Google sign-in on, wait until we know who is signed in; signed-out visitors load nothing.
+  var authReady = window.WSIAuth ? window.WSIAuth.ready.catch(function () {}) : Promise.resolve();
+  var signedOut = function () { var a = window.WSIAuth; return !!(a && a.enabled && (!a.user || a.blocked)); };
+  var health = isFile ? Promise.resolve(null) : authReady.then(function () { if (signedOut()) return null; return withTimeout(fetch('/api/data/__health', { cache: 'no-store' })
     .then(function (r) {
       if (r.ok) return r.json().catch(function () { S.problem = 'The storage function answered, but not with data. Check Site → Logs → Functions in Netlify.'; return null; });
       S.problem = r.status === 404 ? 'The storage functions are not deployed (404 at /api/data/__health). Deploy from GitHub, not drag-and-drop.' : 'The storage function returned an error (' + r.status + '). Check Site → Logs → Functions in Netlify.';
       return null;
     })
-    .catch(function () { return null; }), 4000).then(function (h) { if (h === '__timeout') { S.problem = 'The storage function took too long to answer.'; return null; } return h; });
+    .catch(function () { return null; }), 4000).then(function (h) { if (h === '__timeout') { S.problem = 'The storage function took too long to answer.'; return null; } return h; }); });
   S.ready = withTimeout(health.then(function (h) {
       if (h) console.info('WSI storage: connected'); else if (S.problem) console.warn('WSI storage: ' + S.problem);
       if (!h || !h.ok) return;
@@ -85,5 +88,5 @@
           return S.loadProgress(t.name).then(function (doc) { if (doc && doc.prog) { t.prog = doc.prog; rawSet(LEARNER, JSON.stringify(t)); } });
         })()
       ]);
-    }), 7000).then(function () { return S; });
+    }), 12000).then(function () { return S; });
 })();
