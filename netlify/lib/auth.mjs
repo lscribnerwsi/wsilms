@@ -38,12 +38,22 @@ export async function getUser(req) {
   const md = u.user_metadata || {};
   const admins = String(process.env.ADMIN_EMAILS || DEFAULT_ADMINS).toLowerCase().split(/[\s,;]+/).filter(Boolean);
   const isAdmin = admins.includes(email);
-  let branches = [];
+  let branches = [], knownName = '';
   try {
-    const a = await getStore({ name: 'wsi-data', consistency: 'strong' }).get('admin-v5', { type: 'json' });
+    const st = getStore({ name: 'wsi-data', consistency: 'strong' });
+    const a = await st.get('admin-v5', { type: 'json' });
     branches = ((a && a.managers) || []).filter(m => (m.emails || []).some(e => String(e).toLowerCase() === email)).map(m => m.branch);
+    // Is this person already in People (or on a schedule)? Then we know their name from Katelyn's records.
+    const edits = (a && a.userEdits) || {}, gone = new Set([...((a && a.deletedUsers) || [])]);
+    const person = ((a && a.extraUsers) || []).filter(p => !gone.has(p.id)).map(p => ({ ...p, ...(edits[p.id] || {}) })).find(p => String(p.email || '').toLowerCase() === email);
+    if (person && person.name) knownName = String(person.name).trim();
+    if (!knownName) {
+      const sc = await st.get('schedule', { type: 'json' });
+      const sp = ((sc && sc.people) || []).find(p => String(p.email || '').toLowerCase() === email);
+      if (sp && sp.name) knownName = String(sp.name).trim();
+    }
   } catch {}
-  const user = { email, name: String(md.full_name || md.name || email.split('@')[0]).trim(), isAdmin, isStaff: isAdmin || branches.length > 0, branches };
+  const user = { email, name: knownName || String(md.full_name || md.name || email.split('@')[0]).trim(), knownName, isAdmin, isStaff: isAdmin || branches.length > 0, branches };
   if (cache.size > 500) cache.clear();
   cache.set(tok, { user, until: Date.now() + 60000 });
   return user;

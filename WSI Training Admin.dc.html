@@ -309,14 +309,19 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
             <button onClick="{{ deleteSelectedMods }}" style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: 0; background: #EE3826; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Delete selected</button>
           </div>
         </sc-if>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <label style="position: relative; flex: 1 1 280px; max-width: 420px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7D7E7D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" value="{{ modSearch }}" onChange="{{ onModSearch }}" placeholder="Search modules by name or category" aria-label="Search modules" style="width: 100%; min-height: 42px; padding: 0 12px 0 38px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 10px; background: #FFFFFF; box-sizing: border-box;"></label>
+          <span style="font-size: 13px; color: #5C5D5D;">{{ modSearchCount }}</span>
+        </div>
         <div style="overflow-x: auto; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1;">
-          <table style="width: 100%; min-width: 760px; border-collapse: collapse;">
-            <thead><tr><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><th style="width: 44px; padding-left: 20px;"><input type="checkbox" checked="{{ modAllChecked }}" onChange="{{ toggleAllMods }}" aria-label="Select all modules" style="width: 17px; height: 17px; accent-color: #EE3826;"></th></sc-if><th style="padding-left: 20px;">Module</th><th>Assigned</th><th>Completion</th><th>Avg score</th><th>Overdue</th><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><th></th></sc-if></tr></thead>
+          <table style="width: 100%; min-width: 860px; border-collapse: collapse;">
+            <thead><tr><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><th style="width: 44px; padding-left: 20px;"><input type="checkbox" checked="{{ modAllChecked }}" onChange="{{ toggleAllMods }}" aria-label="Select all modules" style="width: 17px; height: 17px; accent-color: #EE3826;"></th></sc-if><th style="padding-left: 20px;">Module</th><th>Last published</th><th>Assigned</th><th>Completion</th><th>Avg score</th><th>Overdue</th><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><th></th></sc-if></tr></thead>
             <tbody>
               <sc-for list="{{ moduleRows }}" as="m" hint-placeholder-count="8">
                 <tr style="background: {{ m.rowBg }};">
                   <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><td style="padding-left: 20px; width: 44px;"><input type="checkbox" checked="{{ m.picked }}" onChange="{{ m.onPick }}" aria-label="Select module" style="width: 17px; height: 17px; accent-color: #EE3826;"></td></sc-if>
-                  <td style="padding-left: 20px; max-width: 360px;"><div style="display: flex; flex-direction: column; gap: 2px;"><span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;"><span style="font-weight: 700; line-height: 1.35;">{{ m.title }}</span><sc-if value="{{ m.isCustom }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 999px; background: #FDECE9; color: #9E2216; font-size: 11px; font-weight: 700;">Draft</span></sc-if><sc-if value="{{ m.isEdited }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 999px; background: #EBEBEA; color: #262626; font-size: 11px; font-weight: 700;">Edited</span></sc-if></span><span style="font-size: 12px; color: #5C5D5D;">{{ m.cat }} · {{ m.mins }} min</span><sc-if value="{{ m.hasUpdated }}" hint-placeholder-val="{{ false }}"><button onClick="{{ m.onHistory }}" style="align-self: flex-start; display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: #5C5D5D; cursor: pointer; text-decoration: underline; text-decoration-color: #C9CAC8; text-underline-offset: 2px;" style-hover="color: #C62B1C;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>{{ m.updated }}</button></sc-if></div></td>
+                  <td style="padding-left: 20px; max-width: 360px;"><div style="display: flex; flex-direction: column; gap: 2px;"><span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;"><button onClick="{{ m.onPeek }}" title="Preview the live version" style="padding: 0; border: 0; background: none; font: inherit; font-weight: 700; line-height: 1.35; color: #262626; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: #C9CAC8; text-underline-offset: 3px;" style-hover="color: #C62B1C; text-decoration-color: #C62B1C;">{{ m.title }}</button><sc-if value="{{ m.isCustom }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 999px; background: #FDECE9; color: #9E2216; font-size: 11px; font-weight: 700;">Draft</span></sc-if><sc-if value="{{ m.isEdited }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 999px; background: #EBEBEA; color: #262626; font-size: 11px; font-weight: 700;">Edited</span></sc-if></span><span style="font-size: 12px; color: #5C5D5D;">{{ m.cat }} · {{ m.mins }} min</span><sc-if value="{{ m.hasUpdated }}" hint-placeholder-val="{{ false }}"><button onClick="{{ m.onHistory }}" style="align-self: flex-start; display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: #5C5D5D; cursor: pointer; text-decoration: underline; text-decoration-color: #C9CAC8; text-underline-offset: 2px;" style-hover="color: #C62B1C;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>{{ m.updated }}</button></sc-if></div></td>
+                  <td style="white-space: nowrap;"><div style="display: flex; flex-direction: column; line-height: 1.35;"><span style="font-size: 13px; font-weight: 700;">{{ m.pubDate }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ m.pubBy }}</span></div></td>
                   <td>{{ m.assigned }}</td>
                   <td><div style="display: flex; align-items: center; gap: 10px; min-width: 150px;"><div style="flex: 1; height: 5px; border-radius: 999px; background: #EBEBEA;"><div style="height: 100%; border-radius: 999px; background: #EE3826; width: {{ m.pctWidth }};"></div></div><span style="font-size: 13px; font-weight: 700; width: 38px;">{{ m.pct }}%</span></div></td>
                   <td style="color: {{ m.avgColor }}; font-weight: 700;">{{ m.avgScore }}</td>
@@ -328,6 +333,22 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
           </table>
         </div>
       </div>
+      <sc-if value="{{ hasPeek }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closePeek }}" style="position: fixed; inset: 0; z-index: 60; background: rgba(38,38,38,0.35);"></div>
+        <aside role="dialog" aria-label="Module preview" style="position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: min(620px, 100%); display: flex; flex-direction: column; background: #FFFFFF; box-shadow: -12px 0 40px rgba(38,38,38,0.2); border-left: 4px solid #EE3826;">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 22px 24px 16px; border-bottom: 1px solid #EBEBEA;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #C62B1C;">Live version · what learners see</span><h2 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25;">{{ peekTitle }}</h2><span style="font-size: 13px; color: #5C5D5D;">{{ peekMeta }}</span></div>
+              <button onClick="{{ closePeek }}" aria-label="Close preview" style="flex: none; width: 36px; height: 36px; border-radius: 999px; border: 0; background: #F5F5F4; cursor: pointer; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3F4040;">{{ peekSummary }}</p>
+            <span style="font-size: 12px; color: #5C5D5D;">{{ peekPub }}</span>
+            <sc-if value="{{ peekHasDraft }}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #FDECE9; color: #9E2216; font-size: 12px; font-weight: 700;">Has an unpublished draft. Learners still see this version.</span></sc-if>
+            <sc-if value="{{ peekCanEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ peekEdit }}" style="align-self: flex-start; margin-top: 4px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid #262626; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Edit this module</button></sc-if>
+          </div>
+          <iframe srcDoc="{{ peekHtml }}" title="Module content" style="flex: 1; width: 100%; border: 0; padding: 0 24px; box-sizing: border-box; background: #FFFFFF;"></iframe>
+        </aside>
+      </sc-if>
     </sc-if>
 
     <!-- DASHBOARD -->
@@ -1003,6 +1024,72 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
       </div>
     </sc-if>
 
+    <!-- DROPDOWN LISTS -->
+    <sc-if value="{{ isLists }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><h1 style="font-weight: 800; font-size: clamp(28px, 4vw, 36px); letter-spacing: -0.02em; margin: 0;">Dropdown lists</h1><p style="margin: 0; font-size: 15px; color: #3F4040; max-width: 680px;">The choices people pick from across the platform. Renaming updates everything that uses it. You can remove an item once nothing uses it.</p></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1; min-width: 0;">
+            <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 800; font-size: 17px;">Module categories</span><span style="font-size: 13px; color: #5C5D5D;">Used to group modules for learners and on the Modules page.</span></div>
+            <form onSubmit="{{ addCat }}" style="display: flex; gap: 8px;"><input value="{{ newCat }}" onChange="{{ onNewCat }}" placeholder="New category" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1; min-width: 0;"><button type="submit" style="padding: 0 16px; border-radius: 8px; border: 0; background: #D42E1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Add</button></form>
+            <div style="display: flex; flex-direction: column;">
+              <sc-for list="{{ listCats }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #F0F0EF; flex-wrap: wrap;">
+                  <sc-if value="{{ r.notEditing }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 700;">{{ r.name }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ r.usedLabel }}</span></span>
+                    
+                    <button onClick="{{ r.startEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Rename</button>
+                    <button onClick="{{ r.remove }}" title="{{ r.usedLabel }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626; color: #C62B1C;">Remove</button>
+                  </sc-if>
+                  <sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}">
+                    <form onSubmit="{{ r.saveEdit }}" style="flex: 1; display: flex; gap: 8px; flex-wrap: wrap;"><input value="{{ r.editVal }}" onChange="{{ r.onEditVal }}" autoFocus="{{ true }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1 1 180px; border-color: #EE3826;"><button type="submit" style="padding: 0 14px; border-radius: 8px; border: 0; background: #262626; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Save</button><button type="button" onClick="{{ r.cancelEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Cancel</button></form>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1; min-width: 0;">
+            <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 800; font-size: 17px;">Branches</span><span style="font-size: 13px; color: #5C5D5D;">Used on People, groups, schedules and reports.</span></div>
+            <form onSubmit="{{ addBranch }}" style="display: flex; gap: 8px;"><input value="{{ newBranch }}" onChange="{{ onNewBranch }}" placeholder="New branch" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1; min-width: 0;"><button type="submit" style="padding: 0 16px; border-radius: 8px; border: 0; background: #D42E1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Add</button></form>
+            <div style="display: flex; flex-direction: column;">
+              <sc-for list="{{ listBranches }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #F0F0EF; flex-wrap: wrap;">
+                  <sc-if value="{{ r.notEditing }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 700;">{{ r.name }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ r.usedLabel }}</span></span>
+                    <input value="{{ r.location }}" onChange="{{ r.onLocation }}" placeholder="Location, e.g. Kalamazoo, MI (used on schedules)" aria-label="Location" style="min-height: 34px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #E3E3E1; border-radius: 8px; background: #FAFAF9; box-sizing: border-box; flex: 1 1 100%; order: 3;">
+                    <button onClick="{{ r.startEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Rename</button>
+                    <button onClick="{{ r.remove }}" title="{{ r.usedLabel }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626; color: #C62B1C;">Remove</button>
+                  </sc-if>
+                  <sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}">
+                    <form onSubmit="{{ r.saveEdit }}" style="flex: 1; display: flex; gap: 8px; flex-wrap: wrap;"><input value="{{ r.editVal }}" onChange="{{ r.onEditVal }}" autoFocus="{{ true }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1 1 180px; border-color: #EE3826;"><button type="submit" style="padding: 0 14px; border-radius: 8px; border: 0; background: #262626; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Save</button><button type="button" onClick="{{ r.cancelEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Cancel</button></form>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1; min-width: 0;">
+            <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 800; font-size: 17px;">Job titles</span><span style="font-size: 13px; color: #5C5D5D;">Used on People, promotions, groups and schedule templates.</span></div>
+            <form onSubmit="{{ addTitle }}" style="display: flex; gap: 8px;"><input value="{{ newTitle }}" onChange="{{ onNewTitle }}" placeholder="New job title" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1; min-width: 0;"><button type="submit" style="padding: 0 16px; border-radius: 8px; border: 0; background: #D42E1D; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Add</button></form>
+            <div style="display: flex; flex-direction: column;">
+              <sc-for list="{{ listTitles }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #F0F0EF; flex-wrap: wrap;">
+                  <sc-if value="{{ r.notEditing }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 700;">{{ r.name }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ r.usedLabel }}</span></span>
+                    
+                    <button onClick="{{ r.startEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Rename</button>
+                    <button onClick="{{ r.remove }}" title="{{ r.usedLabel }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626; color: #C62B1C;">Remove</button>
+                  </sc-if>
+                  <sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}">
+                    <form onSubmit="{{ r.saveEdit }}" style="flex: 1; display: flex; gap: 8px; flex-wrap: wrap;"><input value="{{ r.editVal }}" onChange="{{ r.onEditVal }}" autoFocus="{{ true }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1 1 180px; border-color: #EE3826;"><button type="submit" style="padding: 0 14px; border-radius: 8px; border: 0; background: #262626; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">Save</button><button type="button" onClick="{{ r.cancelEdit }}" style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #262626;">Cancel</button></form>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- EMAILS -->
     <sc-if value="{{ isEmails }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 22px;">
@@ -1020,6 +1107,28 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"><span style="font-size: 12px; font-weight: 800; color: #3F4040; margin-right: 4px;">Add variable</span><sc-for list="{{ tplVarBtns }}" as="v" hint-placeholder-count="5"><button onMouseDown="{{ v.onDown }}" onClick="{{ v.onClick }}" title="{{ v.tok }}" style="padding: 5px 10px; border-radius: 999px; border: 1.5px solid #E3E3E1; background: #F5F5F4; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;" style-hover="border-color: #EE3826; background: #FDECE9;">{{ v.label }}</button></sc-for><span style="flex-basis: 100%; font-size: 11px; color: #5C5D5D;">Click in the subject or message, then pick one. It fills in for each person.</span></div>
             <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 10px; background: #F5F5F4;"><span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #C62B1C;">Preview</span><span style="font-weight: 800; font-size: 14px;">{{ tplPrevSubject }}</span><span style="font-size: 14px; line-height: 1.55; white-space: pre-wrap;">{{ tplPrevBody }}</span></div>
             <sc-if value="{{ tplNotCustom }}" hint-placeholder-val="{{ true }}"><button onClick="{{ resetTpl }}" style="align-self: flex-start; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: #3F4040; cursor: pointer; text-decoration: underline;">Reset to original wording</button></sc-if>
+            <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #EBEBEA;">
+              <span style="font-weight: 800; font-size: 15px;">Sender &amp; copies</span>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
+                <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">From name</span><input value="{{ tplFrom }}" onChange="{{ onTplFrom }}" placeholder="WSI Training" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"></label>
+                <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Cc</span><input value="{{ tplCc }}" onChange="{{ onTplCc }}" placeholder="name@wsitalent.com" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"></label>
+                <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Bcc</span><input value="{{ tplBcc }}" onChange="{{ onTplBcc }}" placeholder="name@wsitalent.com" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"></label>
+              </div>
+              <span style="font-size: 12px; color: #5C5D5D;">Emails always send from the training Gmail account; "From name" is what people see. Separate several addresses with commas. Only WSI addresses are allowed.</span>
+            </div>
+            <sc-if value="{{ tplHasTrigger }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #EBEBEA;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;"><span style="font-weight: 800; font-size: 15px;">When it sends</span>
+                  <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer;"><input type="checkbox" checked="{{ tplAuto }}" onChange="{{ toggleTplAuto }}" style="width: 18px; height: 18px; accent-color: #EE3826;">Send automatically</label></div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end;">
+                  <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Time</span><select value="{{ tplHour }}" onChange="{{ onTplHour }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"><sc-for list="{{ tplHourOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                  <sc-if value="{{ tplIsOverdue }}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Repeat every (days)</span><input type="number" min="1" value="{{ tplRepeat }}" onChange="{{ onTplRepeat }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"></label></sc-if>
+                  <sc-if value="{{ tplIsNewWeek }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Send</span><select value="{{ tplLead }}" onChange="{{ onTplLead }}" style="min-height: 38px; padding: 0 10px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"><sc-for list="{{ tplLeadOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label></sc-if>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"><span style="font-size: 12px; font-weight: 700; color: #3F4040; margin-right: 4px;">Days</span><sc-for list="{{ tplDays }}" as="d" hint-placeholder-count="7"><button onClick="{{ d.onClick }}" aria-pressed="{{ d.on }}" style="min-width: 46px; padding: 6px 10px; border-radius: 999px; border: 1.5px solid #262626; background: {{ d.bg }}; color: {{ d.color }}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;">{{ d.label }}</button></sc-for></div>
+                <span style="font-size: 13px; color: #3F4040;">{{ tplTriggerSummary }}</span>
+              </div>
+            </sc-if>
             <sc-if value="{{ tplIsCustom }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #EBEBEA;">
                 <span style="font-weight: 800; font-size: 15px;">Send this email</span>
@@ -1292,7 +1401,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
               <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #C62B1C;">Module details</span>
               <label style="display: flex; flex-direction: column; gap: 5px; min-width: 0; "><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Title</span><input value="{{ ed.title.value }}" onChange="{{ ed.title.onChange }}" placeholder="" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"></label>
               <div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px;">
-                <label style="display: flex; flex-direction: column; gap: 5px; min-width: 0; "><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Category</span><input value="{{ ed.cat.value }}" onChange="{{ ed.cat.onChange }}" placeholder="" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"></label>
+                <label style="display: flex; flex-direction: column; gap: 5px; min-width: 0; "><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Category</span><select value="{{ edCatSel }}" onChange="{{ onEdCatSel }}" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"><sc-for list="{{ edCatOptions }}" as="o" hint-placeholder-count="6"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select><sc-if value="{{ edCatNew }}" hint-placeholder-val="{{ false }}"><input value="{{ ed.cat.value }}" onChange="{{ onEdCatNew }}" onBlur="{{ edCatDone }}" autoFocus="{{ true }}" placeholder="Type the new category name" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626; margin-top: 6px; border-color: #EE3826;"></sc-if></label>
                 <label style="display: flex; flex-direction: column; gap: 5px; min-width: 0; "><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Minutes</span><input value="{{ ed.mins.value }}" onChange="{{ ed.mins.onChange }}" placeholder="" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626;"></label>
               </div>
               <label style="display: flex; flex-direction: column; gap: 5px; min-width: 0; "><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Short description</span><textarea value="{{ ed.summary.value }}" onChange="{{ ed.summary.onChange }}" placeholder="" style="min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; color: #262626; padding: 9px 12px; min-height: 76px; resize: vertical; line-height: 1.5;"></textarea></label>
@@ -1300,6 +1409,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;">Recertify every<input value="{{ ed.recert.value }}" onChange="{{ ed.recert.onChange }}" inputmode="numeric" style="width: 56px; min-height: 34px; padding: 0 8px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; box-sizing: border-box;">months</label>
                 <span style="font-size: 12px; color: #5C5D5D;">0 means it never expires.</span>
                 <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer;"><input type="checkbox" checked="{{ edAutoRecert }}" onChange="{{ toggleAutoRecert }}" style="width: 16px; height: 16px; accent-color: #EE3826;">Reassign automatically when it expires</label>
+                <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.4; cursor: pointer; padding-top: 10px; border-top: 1px solid #EBEBEA;"><input type="checkbox" checked="{{ edOptional }}" onChange="{{ toggleOptional }}" style="flex: none; margin-top: 1px; width: 16px; height: 16px; accent-color: #EE3826;"><span><b>Offer as an optional training.</b> Anyone can take it from "Optional trainings", and it shows up when people search the SOP Library.</span></label>
               </div>
             </div>
             <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1;">
@@ -1989,6 +2099,7 @@ const SEED_V3 = () => [
   ...PATHS_SEED.find(p => p.id === 'p2').items.map(it => AP('w33', it.moduleId, it.week, '2026-10-05', 'p2', it.moduleId === 'esta' ? 100 : 0, it.moduleId === 'esta' ? 92 : null, it.moduleId === 'esta' ? '2026-10-08' : null)),
   ...PATHS_SEED.find(p => p.id === 'p5').items.map(it => AP('w46', it.moduleId, it.week, '2026-10-12', 'p5', it.week === 1 ? 50 : 0, null, it.week === 1 ? '2026-10-14' : null)),
 ];
+const BRANCHES_DEFAULT = ['Kalamazoo', 'Battle Creek', 'Grand Rapids', 'Holland', 'Sturgis', 'CJSG', 'Wisconsin', 'TalentSync', 'Corporate'];
 const BRANCHES = ['Kalamazoo', 'Battle Creek', 'Grand Rapids', 'Holland', 'Sturgis', 'CJSG', 'Wisconsin', 'TalentSync', 'Corporate'];
 const MANAGERS_SEED = [
   { branch: 'Kalamazoo', names: 'Dani Johnston', emails: ['DJohnston@wsitalent.com'] },
@@ -2008,6 +2119,10 @@ const TPL_DEFAULT = {
   ninjioIndividual: { subject: 'Reminder: finish your Ninjio training', body: "Hi {first},\n\nOur records show you haven't finished this month's Ninjio training, {training}. Please complete it as soon as you can.\n\nThanks,\nKatelyn" },
   uploadReview: { subject: 'Upload needs review: {training}', body: 'Hi Katelyn,\n\n{name} uploaded a file for "{question}" in {training}. The automatic check could not confirm it matches the example.\n\nReason: {reason}\n\nReview it under Reports → Uploaded answers.' },
 };
+// How each email is sent. Automatic ones also have a schedule (Eastern time).
+const SEND_DEFAULT = { fromName: 'WSI Training', bcc: '' };
+const TRIGGER_DEFAULT = { overdue: { hour: 9, days: [1, 2, 3, 4, 5] }, newWeek: { auto: true, hour: 9, days: [1, 2, 3, 4, 5], lead: 0 } };
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TPL_META = [
   ['overdue', 'Overdue training', 'Remind buttons and the automatic daily email', '{first} {list} {trainings} {link}'],
   ['newWeek', 'New week unlocked', 'Automatic, the morning a learning path week opens (follows the automatic-email switch)', '{first} {week} {list} {trainings} {link}'],
@@ -2146,8 +2261,8 @@ class Component extends DCLogic {
   syncMedia() { document.querySelectorAll('[data-src]').forEach(el => { const v = el.getAttribute('data-src'); if (v && v.indexOf('{{') === -1 && el.getAttribute('src') !== v) el.setAttribute('src', v); }); }
   componentDidUpdate() {
     this.swapLogo(); this.syncMedia();
-    const { role, tab, filter, assignments, auto, extraUsers, customModules, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins } = this.state;
-    try { localStorage.setItem(KEY, JSON.stringify({ role, tab, filter, assignments, auto, extraUsers, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins })); localStorage.setItem('wsi-custom-modules', JSON.stringify(customModules)); localStorage.setItem(OVR, JSON.stringify(this.state.overrides)); localStorage.setItem('wsi-hidden-modules', JSON.stringify(this.state.hidden)); if (this._schedule && this._schedule !== this._lastSched) { this._lastSched = this._schedule; localStorage.setItem('wsi-schedule', this._schedule); } } catch (e) {}
+    const { role, tab, filter, assignments, auto, extraUsers, customModules, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists } = this.state;
+    try { localStorage.setItem(KEY, JSON.stringify({ role, tab, filter, assignments, auto, extraUsers, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists })); localStorage.setItem('wsi-custom-modules', JSON.stringify(customModules)); localStorage.setItem(OVR, JSON.stringify(this.state.overrides)); localStorage.setItem('wsi-hidden-modules', JSON.stringify(this.state.hidden)); if (this._schedule && this._schedule !== this._lastSched) { this._lastSched = this._schedule; localStorage.setItem('wsi-schedule', this._schedule); } } catch (e) {}
   }
   edit(fn) {
     this.setState(s => { const d = clone(s.editing.draft); fn(d, s.editing.li); return { editing: { ...s.editing, draft: d, dirty: true } }; });
@@ -2324,7 +2439,8 @@ class Component extends DCLogic {
     return { as, n };
   }
   logAudit(moduleId, title, action, detail) {
-    const by = (ACCOUNTS[this.state.role] || {}).name || 'Unknown';
+    const AU = window.WSIAuth && WSIAuth.enabled && WSIAuth.user;
+    const by = (AU && AU.name) || (ACCOUNTS[this.state.role] || {}).name || 'Unknown';
     this.setState(st => ({ audit: [{ moduleId, title, by, at: Date.now(), action, detail }, ...(st.audit || [])].slice(0, 500) }));
   }
   videoEd(L, li, b, lp, lines, d, E) {
@@ -2490,9 +2606,87 @@ class Component extends DCLogic {
       obSend: async () => { if (this.state.obSending) return; const msgs = O.msgs.map(({ orig, ...x }) => x); this.setState({ obSending: true }); await this.deliverMail(msgs); this.setState({ obSending: false, outbox: null }); },
     };
   }
+  categoryList(MODS) {
+    const L = this.state.lists && this.state.lists.categories;
+    const used = MODS.map(m => String(m.cat || '').trim()).filter(Boolean);
+    return Array.from(new Set([...(Array.isArray(L) ? L : ['Onboarding']), ...used])).filter(Boolean).sort((x, y) => x.localeCompare(y));
+  }
+  listsVals(RAW, MODULES, USERS_ALL) {
+    const s = this.state;
+    const cats = this.categoryList(MODULES);
+    const branches = (s.lists && s.lists.branches) || BRANCHES_DEFAULT.map(n => ({ name: n, location: BRANCH_LOC[n] || '' }));
+    const setLists = (fn) => this.setState(st => { const L = { categories: this.categoryList(MODULES), branches: (st.lists && st.lists.branches) || branches, ...(st.lists || {}) }; return { lists: fn({ ...L, categories: [...L.categories], branches: L.branches.map(b => ({ ...b })) }) }; });
+    const modsWith = (c) => MODULES.filter(m => String(m.cat || '').trim() === c);
+    const usersIn = (b) => USERS_ALL.filter(u => u.dept === b);
+    const withTitle = (t) => USERS_ALL.filter(u => u.title === t);
+    const draft = s.listDraft || {};
+    const setDraft = (k) => (e) => { const v = e.target.value; this.setState(st => ({ listDraft: { ...(st.listDraft || {}), [k]: v } })); };
+    // Rename helpers update everything that uses the old name.
+    const renameCat = (from, to) => {
+      to = String(to || '').trim(); if (!to || to === from) return;
+      this.setState(st => {
+        const ov = { ...st.overrides };
+        RAW.filter(m => !m.custom && String((ov[m.id] || m).cat || '').trim() === from).forEach(m => { ov[m.id] = { ...(ov[m.id] || m), cat: to }; });
+        const cm = (st.customModules || []).map(m => String(m.cat || '').trim() === from ? { ...m, cat: to } : m);
+        const L = (st.lists && st.lists.categories) || cats;
+        return { overrides: ov, customModules: cm, lists: { ...(st.lists || {}), categories: Array.from(new Set(L.map(c => c === from ? to : c))) } };
+      });
+      this.toastMsg('Renamed to ' + to);
+    };
+    const renameBranch = (from, to) => {
+      to = String(to || '').trim(); if (!to || to === from) return;
+      this.setState(st => {
+        const ue = { ...(st.userEdits || {}) };
+        const ex = (st.extraUsers || []).map(u => u.dept === from ? { ...u, dept: to } : u);
+        Object.keys(ue).forEach(id => { if (ue[id] && ue[id].dept === from) ue[id] = { ...ue[id], dept: to }; });
+        BASE_USERS.filter(u => u.dept === from && !(ue[u.id] && ue[u.id].dept)).forEach(u => { ue[u.id] = { ...(ue[u.id] || {}), dept: to }; });
+        const mg = (st.managers || []).map(m => m.branch === from ? { ...m, branch: to } : m);
+        const gr = (st.groups || []).map(g => ({ ...g, branches: (g.branches || []).map(b => b === from ? to : b) }));
+        const B = ((st.lists && st.lists.branches) || branches).map(b => b.name === from ? { ...b, name: to } : b);
+        return { extraUsers: ex, userEdits: ue, managers: mg, groups: gr, lists: { ...(st.lists || {}), branches: B } };
+      });
+      this.toastMsg('Renamed to ' + to);
+    };
+    const renameTitle = (id, from, to) => {
+      to = String(to || '').trim(); if (!to || to === from) return;
+      this.setState(st => {
+        const ue = { ...(st.userEdits || {}) };
+        const ex = (st.extraUsers || []).map(u => u.title === from ? { ...u, title: to } : u);
+        Object.keys(ue).forEach(k => { if (ue[k] && ue[k].title === from) ue[k] = { ...ue[k], title: to }; });
+        BASE_USERS.filter(u => u.title === from && !(ue[u.id] && ue[u.id].title)).forEach(u => { ue[u.id] = { ...(ue[u.id] || {}), title: to }; });
+        const gr = (st.groups || []).map(g => ({ ...g, roles: (g.roles || []).map(r => r === from ? to : r) }));
+        return { roles: st.roles.map(r => r.id === id ? { ...r, title: to } : r), extraUsers: ex, userEdits: ue, groups: gr };
+      });
+      this.toastMsg('Renamed to ' + to);
+    };
+    const row = (kind, key, name, sub, used, onRename, onRemove, extra) => ({ key: kind + ':' + key, name, sub, used, inUse: used > 0,
+      usedLabel: used ? 'Used by ' + used : 'Not used', editing: s.listEdit === kind + ':' + key, notEditing: s.listEdit !== kind + ':' + key,
+      editVal: s.listEdit === kind + ':' + key ? (s.listEditVal != null ? s.listEditVal : name) : name,
+      onEditVal: (e) => this.setState({ listEditVal: e.target.value }),
+      startEdit: () => this.setState({ listEdit: kind + ':' + key, listEditVal: name }),
+      saveEdit: (e) => { if (e && e.preventDefault) e.preventDefault(); const v = this.state.listEditVal; this.setState({ listEdit: null, listEditVal: null }); onRename(v); },
+      cancelEdit: () => this.setState({ listEdit: null, listEditVal: null }),
+      remove: () => { if (used) return this.toastMsg('Still used by ' + used + '. Change those first, then remove it.'); if (confirm('Remove "' + name + '" from the list?')) onRemove(); },
+      ...(extra || {}) });
+    return {
+      listCats: cats.map(c => row('cat', c, c, 'Module category', modsWith(c).length, (v) => renameCat(c, v), () => setLists(L => ({ ...L, categories: L.categories.filter(x => x !== c) })))),
+      listBranches: branches.map(b => row('br', b.name, b.name, b.location || 'No location set', usersIn(b.name).length, (v) => renameBranch(b.name, v), () => setLists(L => ({ ...L, branches: L.branches.filter(x => x.name !== b.name) })),
+        { location: b.location || '', onLocation: (e) => { const v = e.target.value; setLists(L => ({ ...L, branches: L.branches.map(x => x.name === b.name ? { ...x, location: v } : x) })); } })),
+      listTitles: s.roles.map(r => row('ti', r.id, r.title, 'Job title', withTitle(r.title).length, (v) => renameTitle(r.id, r.title, v), () => this.setState(st => ({ roles: st.roles.filter(x => x.id !== r.id) })))),
+      newCat: draft.cat || '', onNewCat: setDraft('cat'), newBranch: draft.br || '', onNewBranch: setDraft('br'), newTitle: draft.ti || '', onNewTitle: setDraft('ti'),
+      addCat: (e) => { e.preventDefault(); const v = String(draft.cat || '').trim(); if (!v) return; if (cats.some(c => c.toLowerCase() === v.toLowerCase())) return this.toastMsg('That category already exists'); setLists(L => ({ ...L, categories: [...L.categories, v] })); this.setState(st => ({ listDraft: { ...(st.listDraft || {}), cat: '' } })); },
+      addBranch: (e) => { e.preventDefault(); const v = String(draft.br || '').trim(); if (!v) return; if (branches.some(b => b.name.toLowerCase() === v.toLowerCase())) return this.toastMsg('That branch already exists'); setLists(L => ({ ...L, branches: [...L.branches, { name: v, location: '' }] })); this.setState(st => ({ listDraft: { ...(st.listDraft || {}), br: '' } })); },
+      addTitle: (e) => { e.preventDefault(); const v = String(draft.ti || '').trim(); if (!v) return; if (s.roles.some(r => r.title.toLowerCase() === v.toLowerCase())) return this.toastMsg('That job title already exists'); this.setState(st => ({ roles: [...st.roles, { id: 'r' + Date.now(), title: v, dept: '', modules: [] }], listDraft: { ...(st.listDraft || {}), ti: '' } })); },
+    };
+  }
+  tplSettings(k) {
+    const s = this.state, src = k === 'overdue' ? (s.emailCfg || EMAIL_DEFAULT) : ((s.customTpls || []).find(x => x.id === k) || (s.templates || {})[k] || {});
+    return { fromName: src.fromName != null ? src.fromName : SEND_DEFAULT.fromName, cc: src.cc != null ? src.cc : ACCOUNTS.manager.email, bcc: src.bcc != null ? src.bcc : SEND_DEFAULT.bcc };
+  }
   async deliverMail(msgs) {
+    msgs = msgs.map(m => { const st = this.tplSettings(m.tpl || ''); return { ...m, fromName: m.fromName != null ? m.fromName : st.fromName, cc: m.cc != null ? m.cc : st.cc, bcc: m.bcc != null ? m.bcc : st.bcc }; });
     const n = msgs.length + ' email' + (msgs.length === 1 ? '' : 's');
-    if (!(window.WSIStore && WSIStore.server)) return this.toastMsg('Demo only: on the Netlify site this sends ' + n + ' from Katelyn');
+    if (!(window.WSIStore && WSIStore.server)) return this.toastMsg('Demo only: on the Netlify site this sends ' + n + ' from ' + (msgs[0].fromName || 'WSI Training'));
     try {
       const r = await fetch('/api/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
       const j = await r.json().catch(() => ({}));
@@ -2569,7 +2763,7 @@ class Component extends DCLogic {
       const st = aStatus(a), done = a.progress >= 100;
       return { label: done ? 'Submitted ' + fmtD(a.last) : st, color: st === 'Overdue' ? DEEP : INK, hasDue: !done, due: a.due || '', dueText: 'Due ' + fmtD(a.due), canEdit, canAssign: false, showRemind: canEdit && !done,
         onDue: (e) => this.setDue(u.id, sid, e.target.value),
-        onRemind: () => { const v = { first: u.name.split(' ')[0], name: u.name, training: m.title, due: fmtD(a.due), link: siteBase() + 'WSI%20Training.dc.html?module=' + sid }; this.sendMail([{ to: emailOf(u), subject: fillT(tpl.survey.subject, v), text: fillT(tpl.survey.body, v) }]); } };
+        onRemind: () => { const v = { first: u.name.split(' ')[0], name: u.name, training: m.title, due: fmtD(a.due), link: siteBase() + 'WSI%20Training.dc.html?module=' + sid }; this.sendMail([{ tpl: 'survey', to: emailOf(u), subject: fillT(tpl.survey.subject, v), text: fillT(tpl.survey.body, v) }]); } };
     });
   }
   parseNinjio(sheets, fileName) {
@@ -2604,7 +2798,7 @@ class Component extends DCLogic {
       { k: 'mods', label: 'Modules', items: [['modules', 'Modules', 'modules'], ['paths', 'Learning paths', 'paths']] },
       { k: 'sops', label: 'SOP Library', items: [['sops', 'SOP Library', 'sops']] },
       { k: 'ninjio', label: 'Ninjio', items: [['ninjio', 'Ninjio', 'ninjio']] },
-      { k: 'admin', label: 'Admin', items: [['schedules', 'Training Schedules', 'schedules'], ['surveys', 'Surveys', 'surveys'], ['emails', 'Emails', 'emails'], ['archive', 'Archive', 'archive']] },
+      { k: 'admin', label: 'Admin', items: [['schedules', 'Training Schedules', 'schedules'], ['surveys', 'Surveys', 'surveys'], ['emails', 'Emails', 'emails'], ['lists', 'Dropdown lists', 'lists'], ['archive', 'Archive', 'archive']] },
     ];
     const counts = this._navCounts || {};
     const dsec = !s.dashSec || s.dashSec === 'surveys' ? 'overview' : s.dashSec;
@@ -2834,7 +3028,7 @@ class Component extends DCLogic {
       const m = modById[a.moduleId], exp = addMonths(a.last, +m.recertMonths), dd = diff(exp), u = USERS.find(x => x.id === a.userId);
       return u && dd <= 60 ? { a, u, m, exp, dd } : null;
     }).filter(Boolean).sort((x, y) => x.dd - y.dd);
-    const recMail = (list) => this.sendMail(list.map(r => { const v = { first: first(r.u.name), name: r.u.name, training: r.m.title, expires: fmtD(r.exp), due: fmtD(dueAfter(r.exp)), link: lnk(r.m.id) }; return { to: mail(r.u.name), subject: fillT(tpl.recert.subject, v), text: fillT(tpl.recert.body, v) }; }));
+    const recMail = (list) => this.sendMail(list.map(r => { const v = { first: first(r.u.name), name: r.u.name, training: r.m.title, expires: fmtD(r.exp), due: fmtD(dueAfter(r.exp)), link: lnk(r.m.id) }; return { tpl: 'recert', to: mail(r.u.name), subject: fillT(tpl.recert.subject, v), text: fillT(tpl.recert.body, v) }; }));
     Object.assign(out, {
       recertRows: rec.map(r => ({ name: r.u.name, initials: ini(r.u.name), module: r.m.title, every: 'Every ' + r.m.recertMonths + ' months' + (r.m.autoRecert ? ' · auto-reassign' : ''), completed: fmtD(r.a.last), expires: fmtD(r.exp), status: r.dd < 0 ? 'Expired' : 'Expires in ' + r.dd + ' day' + (r.dd === 1 ? '' : 's'), statusColor: r.dd < 0 ? DEEP : INK,
         onReassign: () => this.resetMany([{ uid: r.a.userId, mid: r.a.moduleId, extra: { due: dueAfter(r.exp) } }], r.m.title + ' reassigned to ' + first(r.u.name)), onEmail: () => recMail([r]) })),
@@ -2884,11 +3078,29 @@ class Component extends DCLogic {
       ctTo, onCtTo: (e) => this.setState({ ctTo: e.target.value }), ctNoTo: !ctTargets.length, ctOpacity: ctTargets.length ? 1 : 0.45,
       ctSendLabel: ctTargets.length ? 'Send to ' + ctTargets.length + (ctTargets.length === 1 ? ' person' : ' people') : 'Send',
       ctGroups: s.groups.map(g => ({ value: 'g:' + g.id, label: g.name })), ctPeople: USERS.map(u => ({ value: u.id, label: u.name })),
-      sendCustom: () => { if (!ctSel || !ctTargets.length) return; if (!confirm('Send "' + (ctSel.subject || ctSel.label) + '" to ' + ctTargets.length + (ctTargets.length === 1 ? ' person' : ' people') + '?')) return; this.sendMail(ctTargets.map(u => ({ to: emailOf(u), subject: fillT(ctSel.subject, ctVars(u)), text: fillT(ctSel.body, ctVars(u)) }))); },
+      sendCustom: () => { if (!ctSel || !ctTargets.length) return; if (!confirm('Send "' + (ctSel.subject || ctSel.label) + '" to ' + ctTargets.length + (ctTargets.length === 1 ? ' person' : ' people') + '?')) return; this.sendMail(ctTargets.map(u => ({ tpl: ctSel.id, to: emailOf(u), subject: fillT(ctSel.subject, ctVars(u)), text: fillT(ctSel.body, ctVars(u)) }))); },
     });
     const setTpl = ctSel ? setTpl0 : (k) => (e) => { const v = e.target.value; if (tSel === 'overdue') this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), [k]: v } })); else this.setState(st => ({ templates: { ...TPL_DEFAULT, ...(st.templates || {}), [tSel]: { ...tpl[tSel], [k]: v } } })); };
     Object.assign(out, {
       tplRows: [...TPL_META.map(([k, label, use]) => ({ label, use, bg: k === tSel ? TINT : '#FFFFFF', border: k === tSel ? RED : LINE, onClick: () => this.setState({ tplSel: k }) })), ...CT.map(c => ({ label: c.label || 'Untitled template', use: 'Your template', bg: c.id === tSel ? TINT : '#FFFFFF', border: c.id === tSel ? RED : LINE, onClick: () => this.setState({ tplSel: c.id }) }))],
+      ...(() => {
+        const trig = tSel === 'overdue' || tSel === 'newWeek', T = { ...(TRIGGER_DEFAULT[tSel] || {}), ...cur }, days = T.days || [];
+        const setV = (k, v) => setTpl(k)({ target: { value: v } });
+        const st0 = this.tplSettings(tSel);
+        return {
+          tplFrom: st0.fromName, tplCc: st0.cc, tplBcc: st0.bcc, onTplFrom: setTpl('fromName'), onTplCc: setTpl('cc'), onTplBcc: setTpl('bcc'),
+          tplHasTrigger: trig, tplIsOverdue: tSel === 'overdue', tplIsNewWeek: tSel === 'newWeek',
+          tplAuto: tSel === 'overdue' ? !!(s.emailCfg || EMAIL_DEFAULT).auto : T.auto !== false,
+          toggleTplAuto: () => { if (tSel === 'overdue') this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), auto: !(st.emailCfg || EMAIL_DEFAULT).auto } })); else setV('auto', T.auto === false); },
+          tplHour: String(T.hour == null ? 9 : T.hour), onTplHour: (e) => setV('hour', Number(e.target.value)),
+          tplHourOptions: Array.from({ length: 15 }, (_, i) => i + 5).map(h => ({ value: String(h), label: (h % 12 || 12) + ':00 ' + (h < 12 ? 'a.m.' : 'p.m.') + ' Eastern' })),
+          tplDays: DAY_NAMES.map((d, i) => { const on = days.includes(i); return { label: d, on, bg: on ? '#262626' : '#FFFFFF', color: on ? '#FFFFFF' : '#262626', onClick: () => setV('days', on ? days.filter(x => x !== i) : [...days, i].sort()) }; }),
+          tplRepeat: String((s.emailCfg || EMAIL_DEFAULT).repeatDays || 3), onTplRepeat: (e) => setV('repeatDays', Math.max(1, Number(e.target.value) || 1)),
+          tplLead: String(T.lead || 0), onTplLead: (e) => setV('lead', Number(e.target.value)),
+          tplLeadOptions: [[0, 'The morning the week opens'], [1, '1 day before it opens'], [2, '2 days before it opens'], [3, '3 days before it opens']].map(([v, l]) => ({ value: String(v), label: l })),
+          tplTriggerSummary: trig ? (tSel === 'overdue' ? 'Checks for overdue training' : 'Sends when a learning path week opens') + ' at ' + ((T.hour == null ? 9 : T.hour) % 12 || 12) + ':00 ' + ((T.hour == null ? 9 : T.hour) < 12 ? 'a.m.' : 'p.m.') + ' Eastern on ' + (days.length === 7 ? 'every day' : days.length ? days.map(i => DAY_NAMES[i]).join(', ') : 'no days (paused)') + (tSel === 'overdue' ? ', then every ' + ((s.emailCfg || EMAIL_DEFAULT).repeatDays || 3) + ' days until it’s done.' : (T.lead ? ', ' + T.lead + ' day' + (T.lead === 1 ? '' : 's') + ' early.' : '.')) : '',
+        };
+      })(),
       tplLabel: meta[1], tplUse: meta[2], tplVars: meta[3], tplSubject: cur.subject, tplBody: cur.body, onTplSubject: setTpl('subject'), onTplBody: setTpl('body'),
       tplPrevSubject: fillT(cur.subject, { ...TPL_SAMPLE, location: 'Kalamazoo, MI', manager: 'Dani Johnston' }), tplPrevBody: fillT(cur.body, { ...TPL_SAMPLE, location: 'Kalamazoo, MI', manager: 'Dani Johnston' }),
       resetTpl: () => { if (!confirm('Reset this template to the original wording?')) return; if (tSel === 'overdue') this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), subject: EMAIL_DEFAULT.subject, body: EMAIL_DEFAULT.body } })); else this.setState(st => ({ templates: { ...(st.templates || {}), [tSel]: TPL_DEFAULT[tSel] } })); },
@@ -2937,10 +3149,10 @@ class Component extends DCLogic {
         ninjioOdd: odd > 0, ninjioOddText: odd + ' ' + (odd === 1 ? 'person has' : 'people have') + ' text instead of a completed date (for example "' + (all.find(x => !x.done && x.note) || {}).note + '"). They are counted as not completed.',
         ninjioBranches: branches.filter(b => (bb[b] || []).length).map(b => { const l = bb[b], m = mgrs.find(x => x.branch === b), n2 = l.filter(x => !x.done); return { branch: b, manager: m ? m.names : 'No manager (goes to Katelyn only)', rate: rateOf(l) + '%', done: (l.length - n2.length) + ' of ' + l.length, barW: rateOf(l) + '%', missing: n2.map(x => x.name + (x.note ? ' (' + x.note + ')' : '')).join(', ') || 'Everyone completed it', missColor: n2.length ? '#3F4040' : '#5C5D5D' }; }),
         ninjioDrafts: drafts, ninjioDraftCount: drafts.filter(d => d.on).length,
-        sendNinjioManagers: () => { const ds = drafts.filter(d => d.on && d.emails.length); if (!ds.length) return this.toastMsg('No emails selected'); this.sendMail(ds.map(d => ({ to: d.emails.join(','), subject: d.subject, text: d.body }))); },
+        sendNinjioManagers: () => { const ds = drafts.filter(d => d.on && d.emails.length); if (!ds.length) return this.toastMsg('No emails selected'); this.sendMail(ds.map(d => ({ tpl: 'ninjioManager', to: d.emails.join(','), subject: d.subject, text: d.body }))); },
         ninjioIndCount: nd.length, ninjioHasInd: nd.length > 0,
         ninjioIndPreview: nd.length ? fillT(tpl.ninjioIndividual.body, { first: first(nd[0].name), name: nd[0].name, training: rep.training }) : '',
-        sendNinjioIndividuals: () => { this.sendMail(nd.map(x => { const v = { first: first(x.name), name: x.name, training: rep.training }; return { to: x.email, subject: fillT(tpl.ninjioIndividual.subject, v), text: fillT(tpl.ninjioIndividual.body, v) }; })); },
+        sendNinjioIndividuals: () => { this.sendMail(nd.map(x => { const v = { first: first(x.name), name: x.name, training: rep.training }; return { tpl: 'ninjioIndividual', to: x.email, subject: fillT(tpl.ninjioIndividual.subject, v), text: fillT(tpl.ninjioIndividual.body, v) }; })); },
       });
     }
     Object.assign(out, this.schedVals(c), this.dashExtra(c, out));
@@ -3212,7 +3424,7 @@ class Component extends DCLogic {
       emailAuto: !!cfg.auto, emailRepeat: cfg.repeatDays, onEmailRepeat: setCfg('repeatDays'),
       eSwitchBg: cfg.auto ? RED : '#C9CAC8', eSwitchJustify: cfg.auto ? 'flex-end' : 'flex-start', eSwitchLabel: cfg.auto ? 'Automatic: on' : 'Automatic: off',
       toggleEmailAuto: () => this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), auto: !(st.emailCfg || EMAIL_DEFAULT).auto } })),
-      emailAutoText: cfg.auto ? 'Sent automatically each weekday morning, then every ' + cfg.repeatDays + ' days until the training is finished.' : 'Automatic emails are off. Use Remind to send one.',
+      emailAutoText: cfg.auto ? 'Sent automatically at ' + (((cfg.hour == null ? 9 : cfg.hour) % 12) || 12) + ':00 ' + ((cfg.hour == null ? 9 : cfg.hour) < 12 ? 'a.m.' : 'p.m.') + ' Eastern on ' + ((cfg.days || [1, 2, 3, 4, 5]).length === 5 && !(cfg.days || []).includes(0) && !(cfg.days || []).includes(6) ? 'weekdays' : (cfg.days || []).map(i => DAY_NAMES[i]).join(', ')) + ', then every ' + cfg.repeatDays + ' days until the training is finished. Change the timing in Admin → Emails.' : 'Automatic emails are off. Use Remind to send one.',
       openEmailTemplate: () => this.setState({ mail: { userIds: [] } }),
     };
     if (!M) return { ...base, hasMail: false };
@@ -3227,7 +3439,7 @@ class Component extends DCLogic {
     const first = people[0];
     const send = async () => {
       if (this.state.mailSending) return;
-      const msgs = people.map(u => ({ to: emailOf(u), cc: ACCOUNTS.manager.email, subject: fill(cfg.subject, u), text: fill(cfg.body, u) }));
+      const msgs = people.map(u => ({ tpl: 'overdue', to: emailOf(u), subject: fill(cfg.subject, u), text: fill(cfg.body, u) }));
       const n = msgs.length + ' email' + (msgs.length === 1 ? '' : 's');
       if (true) { this.setState({ mail: null }); this.sendMail(msgs, 'overdue'); return; }
       if (window.WSIStore && WSIStore.server) {
@@ -3363,7 +3575,21 @@ class Component extends DCLogic {
       edCanReset: !original.custom && !!s.overrides[E.id],
       deleteFromEditor: () => this.setState({ delId: E.id }),
       ed: { title: b(['title']), cat: b(['cat']), mins: b(['mins'], num), summary: b(['summary']), recert: b(['recertMonths'], num) },
+      ...(() => {
+        // Category dropdown: every category already in use, plus "New category…" to type one.
+        const cur = String(d.cat || '').trim(), all = this.categoryList((RAW || []).map(m => (this.state.overrides || {})[m.id] || m));
+        if (cur && !all.includes(cur)) all.push(cur);
+        const setCat = (v) => this.edit(dd => { dd.cat = v; });
+        return {
+          edCatNew: s.catNew === E.id, edCatSel: s.catNew === E.id ? '__new' : cur,
+          edCatOptions: [...(cur ? [] : [{ value: '', label: 'Choose a category' }]), ...all.map(c => ({ value: c, label: c })), { value: '__new', label: '+ New category…' }],
+          onEdCatSel: (e) => { const v = e.target.value; if (v === '__new') { this.setState({ catNew: E.id }); setCat(''); } else { this.setState({ catNew: false }); setCat(v); } },
+          onEdCatNew: (e) => setCat(e.target.value),
+          edCatDone: () => this.setState({ catNew: false }),
+        };
+      })(),
       edAutoRecert: !!d.autoRecert, toggleAutoRecert: () => this.edit(dd => { dd.autoRecert = !dd.autoRecert; }),
+      edOptional: d.optional !== false, toggleOptional: () => this.edit(dd => { dd.optional = dd.optional === false ? true : false; }),
       eForm: L && L.type === 'form', eLink: L && L.type === 'link',
       lx: L ? { url: b(lp('url')), nameEntry: b(lp('nameEntry')), desc: b(lp('desc')), proof: b(lp('proof'), { out: (x) => x || 'confirm', in: (x) => x }) } : {},
       formQCount: L && L.type === 'form' ? (L.questions || []).length : 0,
@@ -3495,6 +3721,8 @@ class Component extends DCLogic {
     const s = this.state;
     const RAW = [...(window.WSI_MODULES || []), ...s.customModules].filter(m => !s.hidden.includes(m.id));
     const MODULES = RAW.map(m => s.overrides[m.id] || m);
+    // Dropdown lists edited under Admin → Dropdown lists.
+    if (s.lists && Array.isArray(s.lists.branches)) { BRANCHES.splice(0, BRANCHES.length, ...s.lists.branches.map(b => b.name).filter(Boolean)); s.lists.branches.forEach(b => { if (b.name && b.location) BRANCH_LOC[b.name] = b.location; }); }
     const DELU = new Set(s.deletedUsers || []), ARCU = new Set(s.archivedUsers || []);
     const USERS_ALL = [...BASE_USERS, ...s.extraUsers].filter(u => !DELU.has(u.id)).map(u => ({ ...u, ...((s.userEdits || {})[u.id] || {}) }));
     const USERS = USERS_ALL.filter(u => !ARCU.has(u.id));
@@ -3632,7 +3860,10 @@ class Component extends DCLogic {
     const pickCount = Object.keys(s.draft.mods).filter(k => s.draft.mods[k]).length;
     const openAssign = (target) => () => this.setState({ assignTarget: target, draft: { mods: {}, due: plus(14), notify: true } });
 
-    const moduleRows = MODULES.map(m => {
+    const mq = String(s.modSearch || '').trim().toLowerCase();
+    const MODS_SHOWN = mq ? MODULES.filter(m => (m.title + ' ' + (m.cat || '') + ' ' + (m.summary || '')).toLowerCase().includes(mq)) : MODULES;
+    const pubOf = (id) => (s.audit || []).find(e => e.moduleId === id && /^(Published|Created|Restored version|Reset to original)$/.test(e.action));
+    const moduleRows = MODS_SHOWN.map(m => {
       const as = ASG.filter(a => a.moduleId === m.id);
       const mAvg = avgOf(as.filter(a => a.score != null).map(a => a.score));
       const pct = as.length ? Math.round(as.filter(a => a.progress >= 100).length / as.length * 100) : 0;
@@ -3640,7 +3871,8 @@ class Component extends DCLogic {
       const on = !!s.auto[m.id];
       const lastEd = (s.audit || []).find(e => e.moduleId === m.id);
       const picked = !!(s.modSel || {})[m.id];
-      return { onHistory: () => this.setState({ auditFor: m.id }), picked, rowBg: picked ? TINT : 'transparent', onPick: () => this.setState(st => ({ modSel: { ...(st.modSel || {}), [m.id]: !(st.modSel || {})[m.id] } })), title: m.title, cat: m.cat, mins: m.mins, isCustom: !!m.custom, hasUpdated: !!lastEd, updated: lastEd ? 'Updated ' + fmtTs(lastEd.at) + ' by ' + lastEd.by : '', avgScore: mAvg == null ? '—' : mAvg + '%', avgColor: mAvg == null ? '#A9AAA8' : mAvg < PASS ? DEEP : INK, isEdited: !m.custom && !!s.overrides[m.id], onDelete: () => this.setState({ delId: m.id }), onEdit: () => this.setState({ editing: { id: m.id, draft: clone((s.moduleDrafts || {})[m.id] || m), li: 0, dirty: false } }), assigned: as.length, pct, pctWidth: pct + '%', overdue: od,
+      const pe = pubOf(m.id);
+      return { onHistory: () => this.setState({ auditFor: m.id }), picked, onPeek: () => this.setState({ peekMod: m.id }), pubDate: pe ? new Date(pe.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Original', pubBy: pe ? (pe.action === 'Created' ? 'Created by ' : '') + pe.by : 'Not edited yet', rowBg: picked ? TINT : 'transparent', onPick: () => this.setState(st => ({ modSel: { ...(st.modSel || {}), [m.id]: !(st.modSel || {})[m.id] } })), title: m.title, cat: m.cat, mins: m.mins, isCustom: !!m.custom, hasUpdated: !!lastEd, updated: lastEd ? 'Updated ' + fmtTs(lastEd.at) + ' by ' + lastEd.by : '', avgScore: mAvg == null ? '—' : mAvg + '%', avgColor: mAvg == null ? '#A9AAA8' : mAvg < PASS ? DEEP : INK, isEdited: !m.custom && !!s.overrides[m.id], onDelete: () => this.setState({ delId: m.id }), onEdit: () => this.setState({ editing: { id: m.id, draft: clone((s.moduleDrafts || {})[m.id] || m), li: 0, dirty: false } }), assigned: as.length, pct, pctWidth: pct + '%', overdue: od,
         overdueColor: od ? DEEP : '#A9AAA8', autoLabel: on ? 'On' : 'Off',
         switchBg: on ? RED : '#C9CAC8', switchJustify: on ? 'flex-end' : 'flex-start',
         autoDisabled: !canAssign, autoOpacity: canAssign ? 1 : 0.5,
@@ -3670,7 +3902,7 @@ class Component extends DCLogic {
     const empPath = this.full(s.paths.find(p => p.id === empPathId));
     const dPaths = du ? Array.from(new Set(detailAs.filter(a => a.pathId).map(a => a.pathId))).map(id => pathById[id]).filter(Boolean) : [];
     const dStart = dPaths.length ? this.pathStart(dPaths[0], du) : null;
-    this._schedule = JSON.stringify({ manager: ACCOUNTS.manager, email: s.emailCfg, newWeek: (s.templates || {}).newWeek || TPL_DEFAULT.newWeek, people: USERS.map(u => ({ name: u.name, email: emailOf(u), docs: (s.schedDocs || []).filter(d => d.userId === u.id && d.status === 'assigned').map(d => { const mg = (s.managers || []).find(m => m.branch === u.dept); return { id: d.id, title: d.title, kind: d.kind, role: d.role, start: d.start, blocks: d.blocks, ctx: { name: u.name, role: d.role || u.title, branch: u.dept !== 'Not set' ? u.dept : '', location: (mg && mg.location) || BRANCH_LOC[u.dept] || '', manager: mg ? mg.names : '', start: d.start } }; }), journey: (() => { const pa = asFor(u.id).filter(x => x.pathId && pathById[x.pathId]); if (!pa.length) return null; const pr = pa.find(x => pathById[x.pathId].kind === 'Promotion' && x.progress < 100) || pa.find(x => pathById[x.pathId].kind === 'Promotion'); const pick = pr || pa[0], p = this.full(pathById[pick.pathId]), lp = (u.promotions || []).slice().sort((x, y) => String(x.date).localeCompare(String(y.date))).pop(); return { type: p.kind === 'Promotion' ? 'Promotion' : 'New hire', path: p.name, weeks: p.weeks, start: this.pathStart(p, u), hire: u.start || '', from: lp && p.kind === 'Promotion' ? lp.from : '', to: lp && p.kind === 'Promotion' ? lp.to : '' }; })(), items: asFor(u.id).map(a => ({ moduleId: a.moduleId, title: modById[a.moduleId].title, week: a.week || null, opens: a.opens || null, due: a.due, progress: a.progress, cycleStart: a.cycleStart || null })) })).filter(p => p.items.length || p.docs.length) });
+    this._schedule = JSON.stringify({ manager: ACCOUNTS.manager, email: { ...EMAIL_DEFAULT, ...TRIGGER_DEFAULT.overdue, ...this.tplSettings('overdue'), ...(s.emailCfg || {}) }, newWeek: { ...TPL_DEFAULT.newWeek, ...TRIGGER_DEFAULT.newWeek, ...this.tplSettings('newWeek'), ...((s.templates || {}).newWeek || {}) }, people: USERS.map(u => ({ name: u.name, email: emailOf(u), docs: (s.schedDocs || []).filter(d => d.userId === u.id && d.status === 'assigned').map(d => { const mg = (s.managers || []).find(m => m.branch === u.dept); return { id: d.id, title: d.title, kind: d.kind, role: d.role, start: d.start, blocks: d.blocks, ctx: { name: u.name, role: d.role || u.title, branch: u.dept !== 'Not set' ? u.dept : '', location: (mg && mg.location) || BRANCH_LOC[u.dept] || '', manager: mg ? mg.names : '', start: d.start } }; }), journey: (() => { const pa = asFor(u.id).filter(x => x.pathId && pathById[x.pathId]); if (!pa.length) return null; const pr = pa.find(x => pathById[x.pathId].kind === 'Promotion' && x.progress < 100) || pa.find(x => pathById[x.pathId].kind === 'Promotion'); const pick = pr || pa[0], p = this.full(pathById[pick.pathId]), lp = (u.promotions || []).slice().sort((x, y) => String(x.date).localeCompare(String(y.date))).pop(); return { type: p.kind === 'Promotion' ? 'Promotion' : 'New hire', path: p.name, weeks: p.weeks, start: this.pathStart(p, u), hire: u.start || '', from: lp && p.kind === 'Promotion' ? lp.from : '', to: lp && p.kind === 'Promotion' ? lp.to : '' }; })(), items: asFor(u.id).map(a => ({ moduleId: a.moduleId, title: modById[a.moduleId].title, week: a.week || null, opens: a.opens || null, due: a.due, progress: a.progress, cycleStart: a.cycleStart || null })) })).filter(p => p.items.length || p.docs.length) });
 
     const autoCount = MODULES.filter(m => s.auto[m.id]).length;
     const csv = () => {
@@ -3691,7 +3923,7 @@ class Component extends DCLogic {
       isScores: false, isDash: canAssign && (s.tab === 'reports' || s.tab === 'surveys') && !s.editing,
       isInsights: false,
       isAssignments: canAssign && s.tab === 'assignments' && !s.editing,
-      isNinjio: canAssign && s.tab === 'ninjio' && !s.editing, isEmails: canAssign && s.tab === 'emails' && !s.editing,
+      isNinjio: canAssign && s.tab === 'ninjio' && !s.editing, isEmails: canAssign && s.tab === 'emails' && !s.editing, isLists: canAssign && s.tab === 'lists' && !s.editing, ...(canAssign && s.tab === 'lists' ? this.listsVals(RAW, MODULES, USERS_ALL) : {}),
       ...this.dashVals({ ASG: ASGd, USERS: USERSd, MODULES, modById, PASS, avgOf, scored: scoredD, isNew, me, canAssign }),
       scopeVal: sv, scopeOn: !!sv, scopeBg: sv ? '#FDECE9' : '#FFFFFF', scopeBorder: sv ? '#EE3826' : '#E3E3E1',
       onScope: (e) => this.setState({ scope: e.target.value }), clearScope: () => this.setState({ scope: '' }),
@@ -3862,6 +4094,37 @@ class Component extends DCLogic {
       exportCsv: csv,
       modulesSub: 'Completion across everyone assigned. Assign modules from Assignments, People or a learning path.',
       moduleRows,
+      modSearch: s.modSearch || '', onModSearch: (e) => this.setState({ modSearch: e.target.value }),
+      modSearchCount: mq ? MODS_SHOWN.length + ' of ' + MODULES.length + ' modules' : MODULES.length + ' modules',
+      ...(() => {
+        // Preview flyout: the version learners see right now (published), read-only.
+        const pm = s.peekMod && MODULES.find(m => m.id === s.peekMod);
+        if (!pm) return { hasPeek: false };
+        const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const L = (pm.lessons || []).map((l, i) => {
+          let b = '';
+          if (l.intro) b += '<p>' + esc(l.intro) + '</p>';
+          (l.paras || []).forEach(t => { b += '<p>' + esc(t) + '</p>'; });
+          (l.callouts || []).forEach(c => { b += '<div class="co"><b>' + esc(c.title) + '</b> ' + esc(c.text) + '</div>'; });
+          if (l.type === 'steps') b += '<ol>' + (l.steps || []).map(x => '<li><b>' + esc(x.title) + '</b><br>' + esc(x.text) + (x.note ? '<div class="note"><b>Note:</b> ' + esc(x.note) + '</div>' : '') + '</li>').join('') + '</ol>';
+          if (l.type === 'scenario') b += (l.steps || []).map(x => '<p class="pr">' + esc(x.prompt) + '</p><ul class="ch">' + (x.choices || []).map(c => '<li class="' + (c[1] ? 'ok' : '') + '">' + esc(c[0]) + (c[2] ? '<span>' + esc(c[2]) + '</span>' : '') + '</li>').join('') + '</ul>').join('') + (l.outro ? '<p><i>' + esc(l.outro) + '</i></p>' : '');
+          if (l.type === 'flashcards') b += '<ul class="cards">' + (l.cards || []).map(c => '<li><b>' + esc(c[0]) + '</b> · ' + esc(c[1]) + (c[2] ? '<span>' + esc(c[2]) + '</span>' : '') + '</li>').join('') + '</ul>';
+          if (l.type === 'quiz' || l.type === 'form') b += (l.questions || []).map((q, k) => '<p class="pr">' + (k + 1) + '. ' + esc(q.q) + '</p>' + (q.o ? '<ul class="ch">' + q.o.map((o, j) => '<li class="' + (j === q.a ? 'ok' : '') + '">' + esc(o) + '</li>').join('') + '</ul>' : '')).join('');
+          if (l.type === 'resources') b += '<ul>' + (l.items || []).map(r => '<li>' + esc(r.title) + (r.meta ? ' <span class="m">' + esc(r.meta) + '</span>' : '') + '</li>').join('') + '</ul>';
+          if (l.type === 'link') b += '<p>Outside training: ' + esc(l.url || l.href || '') + '</p>';
+          if (l.type === 'video') b += '<p>' + ((l.scenes || []).length) + ' scene video (' + (l.style === 'motion' ? 'animated graphics' : 'Scout narrates') + ')</p>' + (l.scenes || []).map(x => '<p class="m">• ' + esc(x.heading || '') + '</p>').join('');
+          return '<section><h3><span>' + (i + 1) + '</span>' + esc(l.title || 'Untitled') + '<em>' + esc(TYPE_LABEL[l.type] || l.type) + (l.mins ? ' · ' + l.mins + ' min' : '') + '</em></h3>' + (b || '<p class="m">No content yet.</p>') + '</section>';
+        }).join('');
+        const css = 'body{margin:0;padding:4px 2px 30px;font:15px/1.55 "Open Sans",Arial,sans-serif;color:#262626}h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 8px;font-size:16px}h3 span{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#EE3826;color:#fff;font-size:12px;align-items:center;justify-content:center}h3 em{font-style:normal;font-size:12px;font-weight:600;color:#5C5D5D}p{margin:6px 0}ol,ul{margin:6px 0;padding-left:22px}li{margin:4px 0}.co,.note{margin:8px 0;padding:8px 12px;border-radius:8px;background:#F5F5F4;font-size:14px}.pr{font-weight:700;margin-top:12px}.ch{list-style:none;padding:0}.ch li{padding:6px 10px;border:1px solid #E3E3E1;border-radius:8px}.ch li.ok{border-color:#2E7D32;background:#EEF6EE}.ch li span,.cards span{display:block;font-size:13px;color:#5C5D5D}.m{color:#5C5D5D;font-size:13px}section{border-top:1px solid #EBEBEA}section:first-child{border-top:0}';
+        const pe = pubOf(pm.id), row = moduleRows.find(r => r.title === pm.title);
+        return { hasPeek: true, peekTitle: pm.title, peekMeta: (pm.cat || '') + ' · ' + (pm.mins || 0) + ' min · ' + (pm.lessons || []).length + ' lessons', peekSummary: pm.summary || '',
+          peekPub: pe ? 'Live version published ' + new Date(pe.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' by ' + pe.by : 'Live version: original content',
+          peekHasDraft: !!(s.moduleDrafts || {})[pm.id], peekCanEdit: !!(row && row.onEdit) && (s.role === 'manager' || s.role === 'admin'),
+          peekHtml: '<!doctype html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + L + '</body></html>',
+          closePeek: () => this.setState({ peekMod: null }),
+          peekEdit: () => { this.setState({ peekMod: null }); if (row && row.onEdit) row.onEdit(); },
+        };
+      })(),
       modSelCount: Object.keys(s.modSel || {}).filter(k => s.modSel[k] && modById[k]).length,
       hasModSel: canEdit2(s) && Object.keys(s.modSel || {}).some(k => s.modSel[k] && modById[k]),
       modAllChecked: MODULES.length > 0 && MODULES.every(m => (s.modSel || {})[m.id]),
@@ -3924,7 +4187,7 @@ class Component extends DCLogic {
         this.toastMsg(`${add.length} assignment${add.length === 1 ? '' : 's'} created`);
         if (s.draft.notify && add.length) {
           const t = { ...TPL_DEFAULT, ...(s.templates || {}) }.assigned;
-          const msgs = Array.from(new Set(add.map(a => a.userId))).map(uid => { const u = USERS.find(x => x.id === uid), its = add.filter(a => a.userId === uid); const v = { first: u.name.split(' ')[0], name: u.name, trainings: its.map(a => modById[a.moduleId].title).join(', '), list: its.map(a => '• ' + modById[a.moduleId].title + ' (due ' + fmtD(a.due) + ')').join('\n'), link: siteBase() + 'WSI%20Training.dc.html' }; return { to: emailOf(u), subject: fillT(t.subject, v), text: fillT(t.body, v) }; });
+          const msgs = Array.from(new Set(add.map(a => a.userId))).map(uid => { const u = USERS.find(x => x.id === uid), its = add.filter(a => a.userId === uid); const v = { first: u.name.split(' ')[0], name: u.name, trainings: its.map(a => modById[a.moduleId].title).join(', '), list: its.map(a => '• ' + modById[a.moduleId].title + ' (due ' + fmtD(a.due) + ')').join('\n'), link: siteBase() + 'WSI%20Training.dc.html' }; return { tpl: 'assigned', to: emailOf(u), subject: fillT(t.subject, v), text: fillT(t.body, v) }; });
           this.sendMail(msgs, 'assignment');
         }
       },
@@ -3983,7 +4246,7 @@ class Component extends DCLogic {
       ...(() => { const h = {}; const mk = (fn) => fn; ['name','title','dept','start','auto'].forEach(k => { h['onEmp' + k[0].toUpperCase() + k.slice(1)] = (e) => { const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value; this.setState(st => ({ emp: { ...st.emp, [k === 'auto' ? 'autoAssign' : k]: val } })); }; }); ['title','cat','mins','summary','auto','ai','notes'].forEach(k => { h['onNm' + k[0].toUpperCase() + k.slice(1)] = (e) => { const val = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'file' ? (e.target.files[0] ? e.target.files[0].name : '') : e.target.value; this.setState(st => ({ nm: { ...st.nm, [k]: val } })); }; }); return h; })(),
       empEmail: s.emp.name ? mail(s.emp.name.trim()) : 'firstname.lastname@wsitalent.com',
       deptOptions: [...BRANCHES, 'Not set'].map(d => ({ label: d, value: d })),
-      catOptions: Array.from(new Set([...MODULES.map(m => m.cat), 'Onboarding'])).map(c => ({ label: c, value: c })),
+      catOptions: this.categoryList(MODULES).map(c => ({ label: c, value: c })),
       empAutoList: MODULES.filter(m => s.auto[m.id]).map(m => m.title).join(', ') || 'none set',
       roleOptions: s.roles.map(r => ({ label: r.title, value: r.title })),
       empPathId, empPathOptions: [{ value: '', label: 'No learning path' }, ...s.paths.map(p => ({ value: p.id, label: p.name + (empMatch && p.id === empMatch.id ? ' (matches their group)' : '') }))],

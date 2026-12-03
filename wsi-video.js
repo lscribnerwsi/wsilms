@@ -64,6 +64,9 @@
     '.wv-seg{flex:1;height:6px;border-radius:9px;background:#E3E3E1;border:0;padding:0;cursor:pointer}' +
     '.wv-seg.wv-done{background:' + INK + '} .wv-seg.wv-cur{background:' + RED + '}' +
     '.wv-count{font-size:12px;font-weight:700;color:#5C5D5D;min-width:42px;text-align:right}' +
+    '.wv:fullscreen,.wv.wv-full{position:fixed;inset:0;z-index:2147483000;margin:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:2vh 3vw;box-sizing:border-box;background:#F5F5F4}' +
+    '.wv:fullscreen .wv-stage,.wv.wv-full .wv-stage{width:min(100%,calc((100vh - 4vh - 64px) * 16 / 9));margin:0 auto}' +
+    '.wv:fullscreen .wv-ctrl,.wv.wv-full .wv-ctrl{width:min(100%,calc((100vh - 4vh - 64px) * 16 / 9));margin:0 auto}' +
     '@keyframes wvWag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}' +
     '@keyframes wvBlinkE{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}' +
     '@keyframes wvBlink{50%{opacity:0}}' +
@@ -79,6 +82,8 @@
     '<ellipse cx="100" cy="70" rx="9" ry="6.5" fill="#121110"/><ellipse cx="97" cy="68" rx="2.5" ry="1.4" fill="#5C5D5D"/><g class="wv-mouth"><path d="M86 80 Q100 97 114 80 Q100 86 86 80 Z" fill="#3A1E1E"/><path d="M94 86 Q100 103 106 86 Z" fill="#F08C8C"/></g></g></svg>';
 
   var ICON = {
+    full: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+    exitfull: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>',
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
     pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     prev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
@@ -135,7 +140,7 @@
       '<button type="button" class="wv-over"><b>' + ICON.big + '</b><span>Play video</span></button></div>' +
       '<div class="wv-ctrl"><button type="button" class="wv-btn" data-a="prev" aria-label="Previous scene">' + ICON.prev + '</button><button type="button" class="wv-btn" data-a="play" aria-label="Play">' + ICON.play + '</button><button type="button" class="wv-btn" data-a="next" aria-label="Next scene">' + ICON.next + '</button>' +
       '<div class="wv-prog"></div><span class="wv-count"></span>' +
-      '<button type="button" class="wv-btn" data-a="sound" aria-pressed="' + st.sound + '" aria-label="Voiceover">' + ICON.sound + '</button><button type="button" class="wv-btn" data-a="cc" aria-pressed="true" aria-label="Captions">CC</button></div>';
+      '<button type="button" class="wv-btn" data-a="sound" aria-pressed="' + st.sound + '" aria-label="Voiceover">' + ICON.sound + '</button><button type="button" class="wv-btn" data-a="cc" aria-pressed="true" aria-label="Captions">CC</button><button type="button" class="wv-btn" data-a="full" aria-label="Full screen" title="Full screen">' + ICON.full + '</button></div>';
     el.appendChild(root);
     var q = function (s) { return root.querySelector(s); };
     var stage = q('.wv-stage'), sceneEl = q('.wv-scene'), bubble = q('.wv-bubble'), cap = q('.wv-cap'), capT = q('.wv-cap span'), over = q('.wv-over'), scout = q('.wv-scout'), prog = q('.wv-prog'), count = q('.wv-count'), playBtn = q('[data-a="play"]');
@@ -264,10 +269,24 @@
       if (a === 'next') return jump(st.i + 1);
       if (a === 'sound') { st.sound = !st.sound; b.setAttribute('aria-pressed', String(st.sound)); if (st.playing) { pause(); play(); } return; }
       if (a === 'cc') { st.cc = !st.cc; b.setAttribute('aria-pressed', String(st.cc)); caption(capT.textContent); }
+      if (a === 'full') toggleFull();
     });
+    // Full screen: the real browser full screen where it's supported, otherwise fill the window (iPhone).
+    var fsEl = function () { return document.fullscreenElement || document.webkitFullscreenElement; };
+    var isFull = function () { return fsEl() === root || root.classList.contains('wv-full'); };
+    function syncFull() { var b = root.querySelector('[data-a="full"]'); if (!b) return; var f = isFull(); b.innerHTML = f ? ICON.exitfull : ICON.full; b.setAttribute('aria-label', f ? 'Exit full screen' : 'Full screen'); b.title = f ? 'Exit full screen' : 'Full screen'; }
+    function toggleFull() {
+      if (isFull()) { if (fsEl() === root) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { root.classList.remove('wv-full'); document.body.style.overflow = ''; } }
+      else { var req = root.requestFullscreen || root.webkitRequestFullscreen; if (req) { var pr = req.call(root); if (pr && pr.catch) pr.catch(function () { root.classList.add('wv-full'); document.body.style.overflow = 'hidden'; syncFull(); }); } else { root.classList.add('wv-full'); document.body.style.overflow = 'hidden'; } }
+      setTimeout(syncFull, 60);
+    }
+    var onFs = function () { syncFull(); };
+    document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+    var onKey = function (e) { if (e.key === 'Escape' && root.classList.contains('wv-full')) toggleFull(); };
+    document.addEventListener('keydown', onKey);
     showScene(false); caption('');
     if (!scenes.length) over.style.display = 'none';
-    this.destroy = function () { self.dead = true; st.token++; clearT(); stopSpeech(); };
+    this.destroy = function () { self.dead = true; st.token++; clearT(); stopSpeech(); document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('webkitfullscreenchange', onFs); document.removeEventListener('keydown', onKey); if (root.classList.contains('wv-full')) document.body.style.overflow = ''; };
   }
 
   var players = [];

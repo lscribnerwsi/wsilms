@@ -16,7 +16,8 @@ export default async (req) => {
   // everyone else can read the shared training data and only their own progress.
   const me = await getUser(req);
   if (!me) return deny(401);
-  const own = me.open || me.isStaff || key === slug(me.name);
+  // Progress is saved under the person's work email (older copies used their name).
+  const own = me.open || me.isStaff || key === slug(me.email) || key === slug(me.name);
 
   if (!key && req.method === 'GET') {
     if (!me.isStaff) return deny(403);
