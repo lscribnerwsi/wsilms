@@ -8,8 +8,8 @@ This folder is the deployable site. Training data (modules, edits, roles, people
 - `netlify/functions/data.mjs` – saves and loads training data
 - `netlify/functions/files.mjs` – saves and serves uploaded images and files
 - `netlify/functions/email.mjs` – sends overdue emails when someone clicks Remind
-- `netlify/functions/overdue-reminders.mjs` – sends overdue emails automatically, weekdays at 9am Eastern
-- `netlify/functions/new-week-emails.mjs` – emails learners when a new week of their learning path opens, weekdays at 9am Eastern
+- `netlify/functions/overdue-reminders.mjs` – sends overdue emails automatically at the time and days set on the Overdue training template (default 9 a.m. Eastern, weekdays)
+- `netlify/functions/new-week-emails.mjs` – emails learners when a new week of their learning path opens, at the time set on the New week template
 - `netlify/functions/ai-draft.mjs` – drafts module lessons (and video scenes) from an SOP with AI
 - `netlify/functions/tts.mjs` – natural Google voices for video lessons (optional)
 - `netlify/functions/me.mjs`, `identity-signup.mjs` and `netlify/lib/auth.mjs` – Google sign-in checks
@@ -23,10 +23,10 @@ With Identity turned on, the site is the real version: everyone signs in with th
 
 1. **Identity → Registration → Configure:** set Registration to **Open** (the site itself turns away non-WSI accounts). Keep Google under External providers.
 2. **Site configuration → Environment variables:** add `ADMIN_EMAILS` = the admins' emails, separated by commas (e.g. `katelyn.drummond@wsitalent.com, lindsey.scribner@wsitalent.com`). If it's not set, those two are the admins. Branch managers come from the branch manager list in the app (matched by email).
-3. In Google Cloud (the OAuth client used for Netlify's Google provider), the **Authorized redirect URI** must be `https://<your-site>.netlify.app/.netlify/identity/callback`.
+3. In Google Cloud (the OAuth client used for Netlify's Google provider), the **Authorized redirect URI** must be `https://identity.services.netlify.com/callback` (the exact address Google shows under "error details" if sign-in fails).
 4. Deploy, open the site and click **Sign in with Google**.
 
-Learner progress is saved under the person's Google name, so make sure names in the People list match how people's Google accounts are named.
+Learner progress is saved under the person's work email. Put each person's real work email (the one they sign in with) in their People profile so their path and progress connect.
 
 ## Deploy (one time, about 15 minutes)
 
@@ -45,15 +45,20 @@ After that, any change pushed to GitHub redeploys automatically.
 2. Open the site in a different browser or computer. The change should be there.
 3. In Netlify: **Site → Blobs** shows the `wsi-data` and `wsi-files` stores.
 
-## Turn on overdue emails (optional)
+## Turn on email (sends as training@wsitalent.com)
 
-Emails are sent from Katelyn's Google account, with Katelyn cc'd. They only go to @wsitalent.com addresses.
+Emails show **From: WSI Training <training@wsitalent.com>** and replies go to that group. Because training@ is a Google Group (it can't sign in), the site signs in as a real WSI account and sends *as* the group.
 
-1. Katelyn turns on 2-Step Verification on her Google account, then creates an **app password** (Google Account → Security → App passwords). If that option is missing, your Google Workspace admin has app passwords switched off and needs to allow them.
-2. In Netlify: **Site configuration → Environment variables**, add `GMAIL_USER` = `katelyn.drummond@wsitalent.com` and `GMAIL_APP_PASSWORD` = the 16-character app password.
-3. Redeploy. **Remind** buttons now send real emails, and the automatic daily email follows the on/off switch and repeat setting on the Assignments tab.
+1. **Pick the sending account** (e.g. Katelyn's). It must be a member of the training@ group.
+2. In that account's Gmail: **Settings → See all settings → Accounts → Send mail as → Add another email address**. Name `WSI Training`, address `training@wsitalent.com`, Next. Google emails a code to the group; enter it to verify.
+3. On the same account: turn on **2-Step Verification**, then create an **app password** (Google Account → Security → App passwords). If that option is missing, your Workspace admin needs to allow app passwords.
+4. In Netlify → **Site configuration → Environment variables**, add:
+   - `GMAIL_USER` = the sending account (e.g. `katelyn.drummond@wsitalent.com`)
+   - `GMAIL_APP_PASSWORD` = the 16-character app password (no spaces)
+   - `EMAIL_FROM_ADDRESS` = `training@wsitalent.com`
+5. **Deploys → Trigger deploy**. Test by sending a custom email template to yourself (Admin → Emails).
 
-If IT would rather not use an app password, the same functions can send through a Google Workspace service account or an email service such as SendGrid. Only the two email files change.
+Each template in Admin → Emails sets the From name, Cc and Bcc, and the automatic ones set their time and days. Emails only go to WSI addresses. If IT would rather not use an app password, the email functions can switch to a Google Workspace service account or an email service such as SendGrid.
 
 ## Turn on AI drafting (optional)
 
@@ -84,10 +89,22 @@ Until the key is added, videos fall back to browser voices automatically. `netli
 
 - Uploaded images, PDFs and videos: **5.5 MB per file** (a Netlify function limit). Use YouTube (unlisted), Vimeo or Google Drive links for longer videos.
 - Saves are "last one wins". If two admins edit the same module at the same moment, the later save overwrites the earlier one.
-- Week-by-week unlocking is a display rule. A learner who changes the date on their computer could open a locked week early. Real enforcement comes with Google sign-in.
-- Learner progress is matched to people in the People list by full name. Associates without a WSI account are saved by the name they type.
+- Learner progress is matched to people in the People list by work email (name as a fallback).
 
-## New in this version
+## New in this version (v2026.12.03-r5)
+
+- **WSI University** look: campus sign-in page with the WSI offices, Scout in a graduation cap, varsity lettering, folder tabs.
+- **Matching by work email:** People has a Work email field; sign-ins connect by email. People already in People skip the name step. Unknown sign-ins appear under Dashboard → New sign-ins.
+- **Learners see only their assigned modules**, plus an **Optional trainings** section and "Browse all modules".
+- **Modules table:** search, Last published column, click a module name to preview the live version.
+- **Emails:** each template has its own From name, Cc, Bcc; the automatic ones (Overdue, New week) have editable time, days and repeat/lead time. The scheduled functions now run hourly and send at the chosen time (Eastern).
+- **Admin → Dropdown lists:** add, rename and remove module categories, branches and job titles. Renaming updates everything that uses it.
+- **Segments** (Modules → Segments): reusable blocks of trainings. Editing a segment updates every path that uses it; "Change for this path only" makes a path-specific copy.
+- **SOP Library** search also finds training modules (those offered as optional training).
+- **Full screen** for modules and Scout/animated videos. The "AI voice" tag was removed.
+- Fixes: empty modules no longer crash the learner page; progress records with missing fields load safely.
+
+## Earlier in v2026.12
 
 - **Google sign-in:** real accounts instead of the prototype "Continue as" picker; learners see only their own training; admins from `ADMIN_EMAILS`.
 

@@ -707,7 +707,9 @@ class Component extends DCLogic {
     return [...PEOPLE, ...(a.extraUsers || [])].filter(u => !gone.has(u.id)).map(u => ({ ...u, ...(edits[u.id] || {}) }));
   }
   p(id) {
-    const pr = this.state.prog[id] || blank(), me = this.sched(), it = me && me.items.find(i => i.moduleId === id);
+    // Fill in anything missing from older or partial progress records.
+    const raw = this.state.prog[id], b0 = blank(), pr = raw ? { ...b0, ...raw, done: { ...(raw.done || {}) } } : b0, me = this.sched(), it = me && me.items.find(i => i.moduleId === id);
+    Object.keys(b0).forEach(k => { if (b0[k] && typeof b0[k] === 'object' && !Array.isArray(b0[k]) && (pr[k] == null || typeof pr[k] !== 'object')) pr[k] = { ...b0[k] }; if (Array.isArray(b0[k]) && !Array.isArray(pr[k])) pr[k] = []; });
     if (it && it.cycleStart && pr.completedAt && pr.completedAt < it.cycleStart) return blank();
     return pr;
   }

@@ -16,6 +16,7 @@
 <script src="wsi-assets.js"></script>
 <script src="wsi-kb-seed.js"></script>
 <script src="wsi-kb-text.js"></script>
+<script src="modules.js"></script>
 <style>
 body { margin: 0; background: #F5F5F4; color: #262626; font-family: 'Open Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: #C62B1C; } a:hover { color: #9E2216; }
@@ -246,6 +247,18 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
                 <span style="font-size: 14px; line-height: 1.55; color: #3F4040;"><sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="3"><span style="background: {{ p.bg }}; font-weight: {{ p.fw }}; border-radius: 3px;">{{ p.t }}</span></sc-for></span>
               </button>
             </sc-for>
+            <sc-if value="{{ hasModResults }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: #3F4040;">Training modules</h3>
+                <sc-for list="{{ modResults }}" as="r" hint-placeholder-count="2">
+                  <button onClick="{{ r.open }}" style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; border: 1px dashed #C9CAC8; background: #FFFFFF; font: inherit; color: #262626; text-align: left; cursor: pointer;" style-hover="border-color: #262626;">
+                    <span style="flex: none; width: 40px; height: 40px; border-radius: 10px; background: #FDECE9; color: #C62B1C; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">{{ r.cat }} · {{ r.meta }}</span><span style="font-size: 16px; font-weight: 800; line-height: 1.3;">{{ r.title }}</span><span style="font-size: 13px; line-height: 1.5; color: #3F4040;">{{ r.summary }}</span></span>
+                    <span style="flex: none; font-size: 13px; font-weight: 700; color: #C62B1C;">Take training →</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
             <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 8px; padding: 28px; border-radius: 14px; background: #FFFFFF; border: 1px dashed #C9CAC8;">
                 <strong style="font-size: 16px;">No SOPs matched “{{ activeQ }}”.</strong>
@@ -325,6 +338,26 @@ const kbFmtDate = (t) => { try { return new Date(t).toLocaleDateString('en-US', 
 class Component extends DCLogic {
   state = { kb: null, q: '', activeQ: '', pup: 'idle', section: 'all', openId: null, viewUrl: '', manage: false, form: null, picked: [], formErr: '', formBusy: false, secName: '', secDesc: '', confirm: '', notice: '' };
 
+  // Titles made from file names come in all lowercase ("associate scenarios"); show them in Title Case.
+  titleCase(t) {
+    t = String(t || '').trim(); if (!t || /[A-Z]/.test(t)) return t;
+    const small = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'per', 'the', 'to', 'vs', 'via', 'with']);
+    const acr = { sop: 'SOP', sops: 'SOPs', wsi: 'WSI', cjsg: 'CJSG', hr: 'HR', pto: 'PTO', esta: 'ESTA', fmla: 'FMLA', i9: 'I-9', 'e-verify': 'E-Verify', w2: 'W-2', w4: 'W-4', ats: 'ATS', am: 'AM', pm: 'PM', faq: 'FAQ', id: 'ID', dnu: 'DNU', dnr: 'DNR', osha: 'OSHA', ada: 'ADA', eeo: 'EEO', ssn: 'SSN', usa: 'USA', mi: 'MI', wi: 'WI', il: 'IL' };
+    const words = t.split(/(\s+)/);
+    const last = words.length - 1;
+    return words.map((w, i) => {
+      if (/^\s+$/.test(w)) return w;
+      const bare = w.toLowerCase().replace(/[^a-z0-9-]/g, '');
+      if (acr[bare]) return w.toLowerCase().replace(bare, acr[bare]);
+      if (i !== 0 && i !== last && small.has(bare)) return w.toLowerCase();
+      return w.replace(/[a-z]/, (c) => c.toUpperCase());
+    }).join('');
+  }
+  fixTitles(kb) {
+    let changed = false;
+    (kb.sops || []).forEach((x) => { const t = this.titleCase(x.title); if (t !== x.title) { x.title = t; changed = true; } });
+    return changed;
+  }
   componentDidMount() {
     let kb = null;
     try { kb = JSON.parse(localStorage.getItem(KB_KEY) || 'null'); } catch (e) {}
@@ -338,7 +371,11 @@ class Component extends DCLogic {
         this.setState({ kb: k });
       };
       seed();
-    } else this.setState({ kb });
+    } else {
+      const changed = this.fixTitles(kb);
+      if (changed && this.props.canEdit !== false) this.persist(kb);
+      this.setState({ kb });
+    }
     if (window.__wsiScoutHide) window.__wsiScoutHide(true);
   }
   componentWillUnmount() { if (window.__wsiScoutHide) window.__wsiScoutHide(false); clearTimeout(this._deb); clearTimeout(this._ft); clearTimeout(this._cf); if (this._blob) URL.revokeObjectURL(this._blob); }
@@ -387,6 +424,28 @@ class Component extends DCLogic {
     });
     return out.sort((a, b) => b.score - a.score).slice(0, 25);
   }
+  // Training modules also show up in search (only ones offered as optional training).
+  trainingMods() {
+    const j = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+    const ov = j('wsi-module-overrides', {}), hid = j('wsi-hidden-modules', []);
+    return [...(window.WSI_MODULES || []), ...j('wsi-custom-modules', [])].filter(m => m && !hid.includes(m.id)).map(m => ov[m.id] || m)
+      .filter(m => m.optional !== false && Array.isArray(m.lessons) && m.lessons.length);
+  }
+  modSearch(q) {
+    const T = this.terms(q); if (!T.length) return [];
+    const txt = (l) => [l.title, l.intro, ...(l.paras || []), ...(l.callouts || []).map(c => c.title + ' ' + c.text), ...(l.steps || []).map(x => (x.title || '') + ' ' + (x.text || '') + ' ' + (x.prompt || '')), ...(l.cards || []).map(c => c.join(' ')), ...(l.questions || []).map(x => x.q)].join(' ');
+    return this.trainingMods().map(m => {
+      const f = { title: (m.title || '').toLowerCase(), cat: (m.cat || '').toLowerCase(), summary: (m.summary || '').toLowerCase(), body: m.lessons.map(txt).join(' ').toLowerCase() };
+      let score = 0, matched = 0;
+      T.forEach((t) => { let ts = 0; const hit = (term, w) => { if (f.title.includes(term)) ts += 10 * w; if (f.cat.includes(term)) ts += 4 * w; if (f.summary.includes(term)) ts += 4 * w; const n = Math.min(6, f.body.split(term).length - 1); if (n) ts += n * w; }; hit(t.stem, 1); t.syn.forEach((x) => hit(x, 0.4)); if (ts > 0) matched++; score += ts; });
+      return matched ? { m, score: score * matched / T.length } : null;
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 6);
+  }
+  openModule(id) {
+    if (window.__wsiOpenModule) return window.__wsiOpenModule(id);
+    try { const k = 'wsi-training-v2', t = JSON.parse(localStorage.getItem(k) || '{}'); t.pendingModule = id; t.screen = 'dashboard'; localStorage.setItem(k, JSON.stringify(t)); } catch (e) {}
+    if (window.__wsiDemo) window.__wsiDemo('learner'); else location.href = 'WSI%20Training.dc.html?module=' + encodeURIComponent(id);
+  }
   snippet(s, q) {
     const T = this.terms(q);
     const keys = T.map((t) => t.stem).concat(...T.map((t) => t.syn)).filter(Boolean);
@@ -410,7 +469,7 @@ class Component extends DCLogic {
     clearTimeout(this._deb); clearTimeout(this._ft);
     if (!String(q).trim()) return this.setState({ activeQ: '', pup: 'idle' });
     this.setState({ pup: 'fetching', activeQ: q, openId: null, form: null });
-    this._ft = setTimeout(() => { this.setState({ pup: this.search(q).length ? 'found' : 'none' }); }, 850);
+    this._ft = setTimeout(() => { this.setState({ pup: this.search(q).length || this.modSearch(q).length ? 'found' : 'none' }); }, 850);
   }
 
   // ---------- open / delete ----------
@@ -479,7 +538,7 @@ class Component extends DCLogic {
           try { st = await this.storeFile(file); } catch (err) { st = { fileUrl: '', fileKey: '', note: "Couldn't upload " + file.name + ' (' + err.message + '). Its text was saved.' }; }
           if (st.note) notes.push(st.note);
           Object.assign(rec, { text, fileUrl: st.fileUrl, fileKey: st.fileKey, fileName: file.name, fileType: file.type || '' });
-          rec.title = files.length > 1 || !f.title.trim() ? file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim() : f.title.trim();
+          rec.title = files.length > 1 || !f.title.trim() ? this.titleCase(file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()) : f.title.trim();
           if (!rec.summary && text) rec.summary = text.replace(/\s+/g, ' ').slice(0, 140).replace(/\s\S*$/, '') + '…';
         } else rec.title = f.title.trim();
         made.push(rec);
@@ -527,6 +586,7 @@ class Component extends DCLogic {
     const isResults = !isForm && !isDetail && !!String(st.activeQ).trim();
     const fetching = st.pup === 'fetching';
     const hits = isResults && !fetching ? this.search(st.activeQ) : [];
+    const mhits = isResults && !fetching ? this.modSearch(st.activeQ) : [];
     const sectionObj = st.section === 'all' ? null : kb.sections.find((s) => s.id === st.section);
     const browseList = (sectionObj ? kb.sops.filter((s) => s.sectionId === sectionObj.id) : kb.sops.slice()).sort((a, b) => sectionObj ? a.title.localeCompare(b.title) : (b.updatedAt || 0) - (a.updatedAt || 0));
     const fileKind = (s) => (s.fileName ? (/\.pdf$/i.test(s.fileName) ? 'PDF' : /\.docx$/i.test(s.fileName) ? 'Word' : 'File') : 'Written');
@@ -582,8 +642,9 @@ class Component extends DCLogic {
       } : { title: '', summary: '', sectionName: '', color: '#7D7E7D', updated: '', hasFile: false, viewUrl: '', fileName: '', isPdf: false, hasBody: false, body: '', hasText: false, text: '' },
       // results
       isResults, isFetching: fetching, activeQ: String(st.activeQ).trim(),
-      resultsHeading: fetching ? 'Fetching “' + String(st.activeQ).trim() + '”…' : hits.length + (hits.length === 1 ? ' SOP' : ' SOPs') + ' for “' + String(st.activeQ).trim() + '”',
-      noResults: isResults && !fetching && !hits.length,
+      resultsHeading: fetching ? 'Fetching “' + String(st.activeQ).trim() + '”…' : hits.length + (hits.length === 1 ? ' SOP' : ' SOPs') + (mhits.length ? ' and ' + mhits.length + (mhits.length === 1 ? ' training' : ' trainings') : '') + ' for “' + String(st.activeQ).trim() + '”',
+      hasModResults: mhits.length > 0, modResults: mhits.map(h => ({ title: h.m.title, cat: h.m.cat || 'Training', meta: h.m.mins + ' min · ' + h.m.lessons.length + ' lessons', summary: h.m.summary || '', open: () => this.openModule(h.m.id) })),
+      noResults: isResults && !fetching && !hits.length && !mhits.length,
       results: hits.map((h) => ({ title: h.s.title, sectionName: this.sec(h.s.sectionId).name, color: this.sec(h.s.sectionId).color, why: h.where === 'document' ? 'Found inside the document' : h.where === 'title' ? 'Matches the title' : h.where === 'tags' ? 'Matches a search word' : 'Matches the summary', parts: this.snippet(h.s, st.activeQ), open: () => this.openSop(h.s.id) })),
       // sections manager
       showSecMgr: manage && !isForm && !isDetail && !isResults,

@@ -67,7 +67,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
       <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 14px;">
           <span style="display: flex; align-items: center; gap: 12px; padding: 0;"><svg viewBox="46 0 124 106" height="50" aria-hidden="true" style="display: block; width: auto; overflow: visible;"><path d="M64 50 L54 4 Q80 14 92 34 Z" fill="#1F1D1C"></path><path d="M66 42 L60 15 Q76 22 84 34 Z" fill="#C98A6A"></path><g transform="translate(122 50) scale(0.8) translate(-122 -50)"><path d="M110 42 L127 12 L151 15 L135 58 Z" fill="#1F1D1C" stroke="#1F1D1C" stroke-width="3" stroke-linejoin="round"></path><path d="M120 42 L130 17 L146 19 L136 52 Z" fill="#C98A6A"></path><path d="M127 12 L151 15 L164 38 Z" fill="#2E2A28" stroke="#2E2A28" stroke-width="3" stroke-linejoin="round"></path></g><circle cx="100" cy="62" r="39" fill="#1F1D1C"></circle><ellipse cx="76" cy="75" rx="14" ry="11" fill="#B9733A"></ellipse><ellipse cx="124" cy="75" rx="14" ry="11" fill="#B9733A"></ellipse><ellipse cx="84" cy="41" rx="6.5" ry="4.2" fill="#C7864A" transform="rotate(-12 84 41)"></ellipse><ellipse cx="116" cy="41" rx="6.5" ry="4.2" fill="#C7864A" transform="rotate(12 116 41)"></ellipse><ellipse cx="100" cy="80" rx="20" ry="15" fill="#B7B0A7"></ellipse><path d="M93 46 Q100 44 107 46 L106 70 Q100 73 94 70 Z" fill="#1F1D1C"></path><ellipse cx="100" cy="93" rx="10" ry="6" fill="#FAF7F2"></ellipse><g class="gate-eyes"><circle cx="84" cy="54" r="6" fill="#4A2C17"></circle><circle cx="116" cy="54" r="6" fill="#4A2C17"></circle><circle cx="84" cy="54" r="3.4" fill="#120C08"></circle><circle cx="116" cy="54" r="3.4" fill="#120C08"></circle><circle cx="86" cy="52" r="1.8" fill="#FFF"></circle><circle cx="118" cy="52" r="1.8" fill="#FFF"></circle></g><ellipse cx="100" cy="70" rx="9" ry="6.5" fill="#121110"></ellipse><ellipse cx="97" cy="68" rx="2.5" ry="1.4" fill="#5C5D5D"></ellipse><g class="gate-mouth"><path d="M86 80 Q100 97 114 80 Q100 86 86 80 Z" fill="#3A1E1E"></path><path d="M94 86 Q100 103 106 86 Z" fill="#F08C8C"></path></g><g transform="rotate(9 100 22)"><path d="M78 26 L78 38 Q100 46 122 38 L122 26 Z" fill="#262626"></path><path d="M54 22 L100 6 L146 22 L100 38 Z" fill="#262626"></path><path d="M54 22 L100 38 L146 22" fill="none" stroke="#3F4040" stroke-width="1.5"></path><circle cx="100" cy="22" r="3" fill="#EE3826"></circle><path d="M100 22 Q128 26 136 30 L138 52" fill="none" stroke="#EE3826" stroke-width="3" stroke-linecap="round"></path><path d="M134 50 L142 50 L141 62 L135 62 Z" fill="#EE3826"></path></g></svg><svg viewBox="0 0 400 50" height="30" role="img" aria-label="WSI University" style="display: block; overflow: visible; width: auto;"><g font-family="'WSI Varsity', Graduate, Georgia, serif" paint-order="stroke" stroke-linejoin="round"><text x="0" y="42" font-size="46" fill="#D42E1D" stroke="#262626" stroke-width="2">WSI</text><text x="104" y="42" font-size="46" fill="#262626" letter-spacing="1">UNIVERSITY</text></g></svg></span>
-          <sc-if value="{{ showVersion }}" hint-placeholder-val="{{ true }}"><span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.12.03-r4</span></sc-if>
+          <sc-if value="{{ showVersion }}" hint-placeholder-val="{{ true }}"><span title="Admin file version" style="font-size: 11px; font-weight: 600; color: #7D7E7D;">v2026.12.03-r5</span></sc-if>
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 12px;">
@@ -882,6 +882,29 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
                     <sc-for list="{{ pBaseItems }}" as="b" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; padding: 8px 14px; border-radius: 8px; background: #F5F5F4;"><span style="font-weight: 700; font-size: 14px; color: #3F4040;">{{ b.title }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ b.meta }}</span></div></sc-for>
                   </div>
                 </sc-if>
+                <sc-for list="{{ pSegBlocks }}" as="g" hint-placeholder-count="1">
+                  <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; border: 1.5px solid {{ g.border }}; background: #FFFFFF;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5D5D;">Segment</span>
+                      <span style="flex: 1 1 160px; font-weight: 800; font-size: 15px;">{{ g.name }}</span>
+                      <select value="{{ g.week }}" onChange="{{ g.onWeek }}" aria-label="Starting week" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box;"><sc-for list="{{ g.weekOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                      <button onClick="{{ g.remove }}" aria-label="Remove segment from path" title="Remove from this path" style="width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; cursor: pointer; color: #5C5D5D; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                    </div>
+                    <span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: {{ g.statusBg }}; color: {{ g.statusColor }}; font-size: 12px; font-weight: 700;">{{ g.status }}</span>
+                    <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+                      <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #F5F5F4;">
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 700; font-size: 14px;">{{ it.title }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ it.meta }}</span></span>
+                        <sc-if value="{{ g.custom }}" hint-placeholder-val="{{ false }}"><button onClick="{{ it.onRemove }}" aria-label="Remove from this path's copy" style="width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; cursor: pointer; color: #5C5D5D; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></sc-if>
+                      </div>
+                    </sc-for>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                      <sc-if value="{{ g.linked }}" hint-placeholder-val="{{ true }}"><button onClick="{{ g.editSegment }}" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;">Edit segment (every path)</button><button onClick="{{ g.customize }}" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;">Change for this path only</button></sc-if>
+                      <sc-if value="{{ g.custom }}" hint-placeholder-val="{{ false }}"><select value="" onChange="{{ g.onAdd }}" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; flex: 1 1 220px;"><sc-for list="{{ g.addOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select><button onClick="{{ g.relink }}" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;">Use the shared segment again</button></sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ pHasSegOptions }}" hint-placeholder-val="{{ false }}"><select value="" onChange="{{ onPSegAdd }}" aria-label="Add a segment" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; align-self: flex-start; min-width: 260px; border-style: dashed;"><sc-for list="{{ pSegAddOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></sc-if>
+                <sc-if value="{{ pNoSegsYet }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5C5D5D;">Reuse the same block of trainings in several paths with <button onClick="{{ goSegments }}" style="padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #C62B1C; cursor: pointer; text-decoration: underline;">Segments</button>.</span></sc-if>
                 <sc-for list="{{ weekRows }}" as="w" hint-placeholder-count="3">
                   <div onDragOver="{{ w.onDragOver }}" onDrop="{{ w.onDrop }}" onDragLeave="{{ w.onDragLeave }}" style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; background: {{ w.dropBg }}; outline: 2px dashed {{ w.dropBorder }}; outline-offset: -2px;">
                     <div style="display: flex; align-items: baseline; gap: 10px;">
@@ -1020,6 +1043,44 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
               <button onClick="{{ m.onRemove }}" aria-label="Remove branch" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: #5C5D5D; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #FDECE9; color: #C62B1C;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
             </div>
           </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- SEGMENTS -->
+    <sc-if value="{{ isSegments }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><h1 style="font-weight: 800; font-size: clamp(28px, 4vw, 36px); letter-spacing: -0.02em; margin: 0;">Segments</h1><p style="margin: 0; font-size: 15px; color: #3F4040; max-width: 700px;">A segment is a reusable block of trainings, like "Avionte basics", that you can drop into any learning path. Edit it here and every path using it updates. To change it for just one path, use "Change for this path only" in that path.</p></div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start;">
+          <div style="flex: 1 1 240px; max-width: 320px; display: flex; flex-direction: column; gap: 8px;">
+            <button onClick="{{ addSegment }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 10px; border: 1.5px dashed #C9CAC8; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;">+ New segment</button>
+            <sc-if value="{{ segNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5C5D5D; padding: 4px;">No segments yet.</span></sc-if>
+            <sc-for list="{{ segRows }}" as="g" hint-placeholder-count="3"><button onClick="{{ g.onClick }}" style="display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid {{ g.border }}; background: {{ g.bg }}; font: inherit; text-align: left; cursor: pointer; color: #262626;"><span style="font-weight: 800; font-size: 14px;">{{ g.name }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ g.meta }}</span></button></sc-for>
+          </div>
+          <sc-if value="{{ hasSeg }}" hint-placeholder-val="{{ false }}">
+            <div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1;">
+              <label style="display: flex; flex-direction: column; gap: 5px;"><span style="font-size: 12px; font-weight: 700; color: #3F4040;">Segment name</span><input value="{{ segName }}" onChange="{{ onSegName }}" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; min-height: 40px; font-size: 15px; width: 100%;"></label>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 12px; font-weight: 800; color: #3F4040;">Trainings</span>
+                <sc-if value="{{ segEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5C5D5D;">Add the trainings this segment covers.</span></sc-if>
+                <sc-for list="{{ segItems }}" as="it" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #F5F5F4; flex-wrap: wrap;">
+                    <span style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column;"><span style="font-weight: 700; font-size: 14px;">{{ it.title }}</span><span style="font-size: 12px; color: #5C5D5D;">{{ it.meta }}</span></span>
+                    <select value="{{ it.week }}" onChange="{{ it.onWeek }}" aria-label="Week within the segment" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box;"><sc-for list="{{ it.weekOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                    <button onClick="{{ it.onRemove }}" aria-label="Remove training" style="width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; cursor: pointer; color: #5C5D5D; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                  </div>
+                </sc-for>
+                <select value="" onChange="{{ onSegAdd }}" aria-label="Add a training" style="min-height: 36px; padding: 0 10px; font: inherit; font-size: 13px; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; border-style: dashed; align-self: flex-start; min-width: 260px;"><sc-for list="{{ segAddOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+                <span style="font-size: 12px; color: #5C5D5D;">Weeks count from wherever the segment starts in a path (Week 1 = its first week).</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #EBEBEA;">
+                <span style="font-size: 12px; font-weight: 800; color: #3F4040;">Used in</span>
+                <span style="font-size: 13px; color: #3F4040; line-height: 1.5;">{{ segUsedText }}</span>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;"><sc-for list="{{ segUsedIn }}" as="u" hint-placeholder-count="2"><button onClick="{{ u.onOpen }}" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #C9CAC8; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #262626;">{{ u.name }} · {{ u.tag }}</button></sc-for></div>
+              </div>
+              <button onClick="{{ deleteSegment }}" style="align-self: flex-start; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: #C62B1C; cursor: pointer; text-decoration: underline;">Delete this segment</button>
+            </div>
+          </sc-if>
         </div>
       </div>
     </sc-if>
@@ -2261,8 +2322,8 @@ class Component extends DCLogic {
   syncMedia() { document.querySelectorAll('[data-src]').forEach(el => { const v = el.getAttribute('data-src'); if (v && v.indexOf('{{') === -1 && el.getAttribute('src') !== v) el.setAttribute('src', v); }); }
   componentDidUpdate() {
     this.swapLogo(); this.syncMedia();
-    const { role, tab, filter, assignments, auto, extraUsers, customModules, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists } = this.state;
-    try { localStorage.setItem(KEY, JSON.stringify({ role, tab, filter, assignments, auto, extraUsers, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists })); localStorage.setItem('wsi-custom-modules', JSON.stringify(customModules)); localStorage.setItem(OVR, JSON.stringify(this.state.overrides)); localStorage.setItem('wsi-hidden-modules', JSON.stringify(this.state.hidden)); if (this._schedule && this._schedule !== this._lastSched) { this._lastSched = this._schedule; localStorage.setItem('wsi-schedule', this._schedule); } } catch (e) {}
+    const { role, tab, filter, assignments, auto, extraUsers, customModules, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists, segments } = this.state;
+    try { localStorage.setItem(KEY, JSON.stringify({ role, tab, filter, assignments, auto, extraUsers, roles, groups, paths, audit, moduleVersions, moduleDrafts, archive, emailCfg, reviewed, userEdits, archivedUsers, deletedUsers, rolesV, seedV, promoV, sampleFix, branchV, foaV, customTpls, schedTemplates, schedDocs, templates, managers, ninjio, recurring, ninjioEdits, pathFolders, dismissedSignins, lists, segments })); localStorage.setItem('wsi-custom-modules', JSON.stringify(customModules)); localStorage.setItem(OVR, JSON.stringify(this.state.overrides)); localStorage.setItem('wsi-hidden-modules', JSON.stringify(this.state.hidden)); if (this._schedule && this._schedule !== this._lastSched) { this._lastSched = this._schedule; localStorage.setItem('wsi-schedule', this._schedule); } } catch (e) {}
   }
   edit(fn) {
     this.setState(s => { const d = clone(s.editing.draft); fn(d, s.editing.li); return { editing: { ...s.editing, draft: d, dirty: true } }; });
@@ -2402,10 +2463,74 @@ class Component extends DCLogic {
   // A path that "starts after" a shared path (e.g. Staffing Week 1) is that path's weeks followed by its own.
   full(p) {
     if (!p) return p;
+    // Segments: a linked segment uses the segment's own trainings (edit the segment and every path follows);
+    // a customized one uses this path's copy.
+    const segs = (p.segs || []).map(sb => { const sg = (this.state.segments || []).find(x => x.id === sb.segId); const src = sb.items || (sg ? sg.items : []); return src.map(i => ({ moduleId: i.moduleId, week: (Number(sb.week) || 1) + (Number(i.week) || 1) - 1, seg: sb.key })); }).flat();
+    const own = [...p.items, ...segs.filter(i => !p.items.some(x => x.moduleId === i.moduleId)).filter((i, k, a) => a.findIndex(y => y.moduleId === i.moduleId) === k)];
+    const p2 = segs.length ? { ...p, items: own, weeks: Math.max(p.weeks || 0, ...own.map(i => i.week), 1) } : p;
     const b = p.startsAfter && (this.state.paths || []).find(x => x.id === p.startsAfter && x.id !== p.id && !x.startsAfter);
-    if (!b) return p;
-    const off = weeksOf(b);
-    return { ...p, items: [...b.items.filter(i => !p.items.some(x => x.moduleId === i.moduleId)), ...p.items.map(i => ({ ...i, week: i.week + off }))], weeks: off + weeksOf(p) };
+    if (!b) return p2;
+    const bf = this.full(b), off = weeksOf(bf);
+    return { ...p2, items: [...bf.items.filter(i => !p2.items.some(x => x.moduleId === i.moduleId)), ...p2.items.map(i => ({ ...i, week: i.week + off }))], weeks: off + weeksOf(p2) };
+  }
+  // Segment blocks inside the selected learning path.
+  segBlockVals(sel, upd, modById, canAssign, MODULES) {
+    const s = this.state; if (!sel) return { pSegBlocks: [], pHasSegOptions: false };
+    const SEG = s.segments || [];
+    const title = (id) => (modById[id] || {}).title || 'Removed training';
+    const weekOpts = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: 'Starts week ' + (i + 1) }));
+    const blocks = (sel.segs || []).map(sb => {
+      const sg = SEG.find(x => x.id === sb.segId), custom = !!sb.items, items = (sb.items || (sg ? sg.items : [])).filter(i => modById[i.moduleId]);
+      const setSb = (fn) => upd(p => ({ ...p, segs: (p.segs || []).map(x => x.key === sb.key ? fn({ ...x }) : x) }));
+      const avail = MODULES.filter(m => !items.some(i => i.moduleId === m.id));
+      return { key: sb.key, name: sg ? sg.name : (sb.orphanName ? sb.orphanName + ' (segment deleted)' : 'Deleted segment'), custom, linked: !custom,
+        status: custom ? 'Customized for this path only' : 'Linked: edits to the segment update every path that uses it',
+        statusBg: custom ? '#FDECE9' : '#EEF3F8', statusColor: custom ? '#9E2216' : '#28456B', border: custom ? '#EE3826' : '#9DB3CC',
+        week: String(sb.week || 1), weekOpts, onWeek: (e) => { const v = Number(e.target.value); setSb(x => ({ ...x, week: v })); },
+        items: items.map(i => ({ title: title(i.moduleId), meta: 'Week ' + ((Number(sb.week) || 1) + (Number(i.week) || 1) - 1) + ' of this path',
+          onRemove: () => setSb(x => ({ ...x, items: x.items.filter(y => y.moduleId !== i.moduleId) })) })),
+        addOpts: [{ value: '', label: '+ Add a training to this path’s copy' }, ...avail.map(m => ({ value: m.id, label: m.title }))],
+        onAdd: (e) => { const v = e.target.value; if (!v) return; setSb(x => ({ ...x, items: [...(x.items || []), { moduleId: v, week: Math.max(1, ...(x.items || []).map(y => Number(y.week) || 1)) }] })); },
+        customize: () => { setSb(x => ({ ...x, items: clone(sg ? sg.items : []) })); this.toastMsg('This path now has its own copy. The segment itself is unchanged.'); },
+        relink: () => { if (!confirm('Go back to the shared segment? This path’s changes to it will be lost.')) return; setSb(x => { const y = { ...x }; delete y.items; return y; }); },
+        editSegment: () => this.setState({ tab: 'segments', segSel: sb.segId, editing: null }),
+        remove: () => { if (!confirm('Remove "' + (sg ? sg.name : 'this segment') + '" from this path?')) return; upd(p => ({ ...p, segs: (p.segs || []).filter(x => x.key !== sb.key) })); },
+        canAssign };
+    });
+    const addable = SEG.filter(g => !(sel.segs || []).some(x => x.segId === g.id));
+    return { pSegBlocks: blocks, pHasSegs: blocks.length > 0, pHasSegOptions: canAssign && addable.length > 0, pNoSegsYet: canAssign && !SEG.length,
+      pSegAddOpts: [{ value: '', label: '+ Add a segment…' }, ...addable.map(g => ({ value: g.id, label: g.name + ' (' + g.items.length + ' trainings)' }))],
+      onPSegAdd: (e) => { const v = e.target.value; if (!v) return; const wk = Math.max(1, ...this.full({ ...sel, startsAfter: '' }).items.map(i => i.week + 1)); upd(p => ({ ...p, segs: [...(p.segs || []), { key: 'sb' + Date.now(), segId: v, week: (p.items.length || (p.segs || []).length) ? wk : 1 }] })); },
+      goSegments: () => this.setState({ tab: 'segments', editing: null }) };
+  }
+  // The Segments page: bare-bones reusable blocks of trainings.
+  segmentsVals(MODULES, modById) {
+    const s = this.state, SEG = s.segments || [];
+    const sel = SEG.find(g => g.id === s.segSel) || SEG[0];
+    const usedBy = (id) => s.paths.filter(p => (p.segs || []).some(x => x.segId === id));
+    const setSeg = (fn) => this.setState(st => ({ segments: (st.segments || []).map(g => g.id === sel.id ? fn(clone(g)) : g) }));
+    const weekOpts = Array.from({ length: 8 }, (_, i) => ({ value: String(i + 1), label: 'Week ' + (i + 1) }));
+    const v = {
+      segRows: SEG.map(g => { const u = usedBy(g.id); return { name: g.name || 'Untitled segment', meta: g.items.length + ' training' + (g.items.length === 1 ? '' : 's') + ' · ' + (u.length ? 'in ' + u.length + ' path' + (u.length === 1 ? '' : 's') : 'not used yet'), bg: sel && g.id === sel.id ? TINT : '#FFFFFF', border: sel && g.id === sel.id ? RED : LINE, onClick: () => this.setState({ segSel: g.id }) }; }),
+      segNone: !SEG.length, hasSeg: !!sel,
+      addSegment: () => { const id = 'sg' + Date.now(); this.setState(st => ({ segments: [...(st.segments || []), { id, name: 'New segment', items: [] }], segSel: id })); },
+    };
+    if (!sel) return v;
+    const u = usedBy(sel.id), linkedIn = u.filter(p => (p.segs || []).some(x => x.segId === sel.id && !x.items)), customIn = u.filter(p => (p.segs || []).some(x => x.segId === sel.id && x.items));
+    const avail = MODULES.filter(m => !sel.items.some(i => i.moduleId === m.id));
+    return { ...v,
+      segName: sel.name, onSegName: (e) => { const t = e.target.value; setSeg(g => ({ ...g, name: t })); },
+      segItems: sel.items.filter(i => modById[i.moduleId]).sort((a, b) => a.week - b.week).map(i => ({ title: modById[i.moduleId].title, meta: modById[i.moduleId].cat + ' · ' + modById[i.moduleId].mins + ' min', week: String(i.week || 1), weekOpts,
+        onWeek: (e) => { const w = Number(e.target.value); setSeg(g => ({ ...g, items: g.items.map(x => x.moduleId === i.moduleId ? { ...x, week: w } : x) })); },
+        onRemove: () => setSeg(g => ({ ...g, items: g.items.filter(x => x.moduleId !== i.moduleId) })) })),
+      segEmpty: !sel.items.length,
+      segAddOpts: [{ value: '', label: '+ Add a training' }, ...avail.map(m => ({ value: m.id, label: m.title }))],
+      onSegAdd: (e) => { const id = e.target.value; if (!id) return; setSeg(g => ({ ...g, items: [...g.items, { moduleId: id, week: Math.max(1, ...g.items.map(x => x.week || 1)) }] })); },
+      segUsedText: !u.length ? 'Not used in any learning path yet. Add it from a path’s editor.' : 'Changes here update ' + (linkedIn.length ? linkedIn.map(p => p.name).join(', ') : 'no paths') + '.' + (customIn.length ? ' Not updated (customized in the path): ' + customIn.map(p => p.name).join(', ') + '.' : ''),
+      segUsedIn: u.map(p => ({ name: p.name, custom: (p.segs || []).some(x => x.segId === sel.id && x.items), tag: (p.segs || []).some(x => x.segId === sel.id && x.items) ? 'customized' : 'linked', onOpen: () => this.setState({ tab: 'paths', pathSel: p.id }) })),
+      deleteSegment: () => { if (!confirm(u.length ? 'Delete "' + sel.name + '"? It will be removed from ' + u.length + ' path' + (u.length === 1 ? '' : 's') + ' (customized copies stay).' : 'Delete "' + sel.name + '"?')) return;
+        this.setState(st => ({ segments: (st.segments || []).filter(g => g.id !== sel.id), segSel: null, paths: st.paths.map(p => ({ ...p, segs: (p.segs || []).filter(x => x.segId !== sel.id || x.items).map(x => x.segId === sel.id ? { ...x, segId: x.segId, orphanName: sel.name } : x) })) })); },
+    };
   }
   pathItemsFor(p, u) {
     p = this.full(p);
@@ -2795,7 +2920,7 @@ class Component extends DCLogic {
     const NAV = [
       { k: 'dash', label: 'Dashboard', items: [['overview', 'Overview', 'reports', 'overview'], ['reporting', 'Reporting', 'reports', 'reporting'], ['checks', 'Knowledge checks', 'reports', 'checks'], ['assignments', 'Assignments', 'assignments']] },
       { k: 'people', label: 'People', items: [['people', 'People', 'people'], ['groups', 'Groups', 'groups']] },
-      { k: 'mods', label: 'Modules', items: [['modules', 'Modules', 'modules'], ['paths', 'Learning paths', 'paths']] },
+      { k: 'mods', label: 'Modules', items: [['modules', 'Modules', 'modules'], ['paths', 'Learning paths', 'paths'], ['segments', 'Segments', 'segments']] },
       { k: 'sops', label: 'SOP Library', items: [['sops', 'SOP Library', 'sops']] },
       { k: 'ninjio', label: 'Ninjio', items: [['ninjio', 'Ninjio', 'ninjio']] },
       { k: 'admin', label: 'Admin', items: [['schedules', 'Training Schedules', 'schedules'], ['surveys', 'Surveys', 'surveys'], ['emails', 'Emails', 'emails'], ['lists', 'Dropdown lists', 'lists'], ['archive', 'Archive', 'archive']] },
@@ -3257,7 +3382,7 @@ class Component extends DCLogic {
         const tog = (id) => ({ fToggle: toggleF(id), fExpanded: COL[id] ? 'false' : 'true', fChevron: COL[id] ? 'rotate(-90deg)' : 'rotate(0deg)', fToggleLabel: (COL[id] ? 'Expand ' : 'Collapse ') });
         const setF = (fn) => this.setState(st => ({ pathFolders: fn(clone(st.pathFolders || [])) }));
         const newFolder = (parentId) => { const id = 'f' + Date.now(); setF(fs => [...fs, { id, name: parentId ? 'New sub-folder' : 'New folder', parentId }]); this.setState({ folderEdit: { id, name: parentId ? 'New sub-folder' : 'New folder' } }); };
-        const pathRow = (p, depth) => { const n = p.items.filter(i => modById[i.moduleId]).length, w = weeksOf(this.full(p)), b = p.startsAfter && s.paths.find(x => x.id === p.startsAfter); return { isFolder: false, isPath: true, pad: (depth * 18) + 'px', name: p.name || 'Untitled path', meta: p.kind + (b ? ' · after ' + (b.name || 'shared path') : '') + ' · ' + (gName(p.groupId) || 'No group'), sub: n + ' training' + (n === 1 ? '' : 's') + ' · ' + w + ' week' + (w === 1 ? '' : 's') + ' total', bg: sel && p.id === sel.id ? TINT : '#FFFFFF', border: sel && p.id === sel.id ? RED : LINE, onClick: () => this.setState({ pathSel: p.id }), onDelete: () => this.setState({ delPath: { id: p.id, clear: true } }), onDuplicate: () => dupPath(p),
+        const pathRow = (p, depth) => { const n = this.full({ ...p, startsAfter: '' }).items.filter(i => modById[i.moduleId]).length, w = weeksOf(this.full(p)), b = p.startsAfter && s.paths.find(x => x.id === p.startsAfter); return { isFolder: false, isPath: true, pad: (depth * 18) + 'px', name: p.name || 'Untitled path', meta: p.kind + (b ? ' · after ' + (b.name || 'shared path') : '') + ' · ' + (gName(p.groupId) || 'No group'), sub: n + ' training' + (n === 1 ? '' : 's') + ' · ' + w + ' week' + (w === 1 ? '' : 's') + ' total', bg: sel && p.id === sel.id ? TINT : '#FFFFFF', border: sel && p.id === sel.id ? RED : LINE, onClick: () => this.setState({ pathSel: p.id }), onDelete: () => this.setState({ delPath: { id: p.id, clear: true } }), onDuplicate: () => dupPath(p),
           fName: '', fCount: '', fEditing: false, fShow: false, fActions: false, onFName: null, fDone: null, fKey: null, onSub: null, onRename: null, onFDelete: null, fDelLabel: '' }; };
         const rows = [], seen = new Set();
         const walk = (pid, depth) => F.filter(f => (f.parentId || '') === pid).forEach(f => {
@@ -3334,6 +3459,7 @@ class Component extends DCLogic {
       pAfter: base ? base.id : '', onPAfter: (e) => { const t = e.target.value; upd(p => ({ ...p, startsAfter: t })); },
       pAfterOptions: [{ value: '', label: 'Nothing (starts at Week 1)' }, ...s.paths.filter(x => x.id !== sel.id && !x.startsAfter && !s.paths.some(y => y.startsAfter === sel.id && y.id === x.id)).map(x => ({ value: x.id, label: x.name + ' (' + weeksOf(x) + ' wk)' }))],
       pAfterDisabled: !canAssign || s.paths.some(y => y.startsAfter === sel.id),
+      ...this.segBlockVals(sel, upd, modById, canAssign, MODULES),
       pHasBase: !!base, pBaseTitle: base ? (off === 1 ? 'Week 1' : 'Weeks 1–' + off) + ' · from ' + (base.name || 'shared path') : '',
       pBaseNote: base ? 'Everyone on this path does these first. Edit them in the shared path; changes apply to every path that starts after it.' : '',
       pBaseItems: base ? base.items.filter(i => modById[i.moduleId]).map(i => ({ title: modById[i.moduleId].title, meta: 'Week ' + i.week + ' · ' + modById[i.moduleId].mins + ' min' })) : [],
@@ -3932,7 +4058,7 @@ class Component extends DCLogic {
       scopeDepts: Array.from(new Set(s.roles.map(r => r.dept).filter(Boolean))).map(d => ({ value: 'd:' + d, label: d })),
       scopeBranches: Array.from(new Set([...BRANCHES, ...USERS.map(u => u.dept)])).filter(b => b && b !== 'Not set').map(b => ({ value: 'b:' + b, label: b })),
       isGroups: canAssign && s.tab === 'groups' && !s.editing,
-      isPaths: canAssign && s.tab === 'paths' && !s.editing,
+      isPaths: canAssign && s.tab === 'paths' && !s.editing, isSegments: canAssign && s.tab === 'segments' && !s.editing, ...(canAssign && s.tab === 'segments' ? this.segmentsVals(MODULES, modById) : {}),
       isArchive: canAssign && s.tab === 'archive' && !s.editing, isSops: canAssign && s.tab === 'sops' && !s.editing,
       ...this.groupVals(USERS, canAssign),
       ...this.pathVals(MODULES, USERS, modById, me, canAssign, isNew),

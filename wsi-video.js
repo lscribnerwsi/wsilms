@@ -136,7 +136,7 @@
     root.className = 'wv wv-s-' + style + (style === 'scout' ? ' wv-scout-on' : '') + ' wv-capon';
     root.innerHTML = '<div class="wv-stage" role="region" aria-label="' + esc(L.title || 'Video lesson') + '">' +
       (style === 'motion' ? '<div class="wv-bg"><i style="width:30cqw;height:30cqw;left:-8cqw;top:-10cqw"></i><i style="width:18cqw;height:18cqw;right:-4cqw;bottom:-6cqw;animation-duration:18s;background:#262626"></i><i style="width:8cqw;height:8cqw;right:18cqw;top:8cqw;animation-duration:11s"></i></div>' : '') +
-      (L.voiceEngine === 'google' ? '<span class="wv-ai">AI voice</span>' : '') + '<div class="wv-scene"></div><div class="wv-scout"><div class="wv-bubble" aria-live="polite"></div>' + SCOUT + '</div><div class="wv-cap" aria-live="polite"><span></span></div>' +
+      '<div class="wv-scene"></div><div class="wv-scout"><div class="wv-bubble" aria-live="polite"></div>' + SCOUT + '</div><div class="wv-cap" aria-live="polite"><span></span></div>' +
       '<button type="button" class="wv-over"><b>' + ICON.big + '</b><span>Play video</span></button></div>' +
       '<div class="wv-ctrl"><button type="button" class="wv-btn" data-a="prev" aria-label="Previous scene">' + ICON.prev + '</button><button type="button" class="wv-btn" data-a="play" aria-label="Play">' + ICON.play + '</button><button type="button" class="wv-btn" data-a="next" aria-label="Next scene">' + ICON.next + '</button>' +
       '<div class="wv-prog"></div><span class="wv-count"></span>' +
