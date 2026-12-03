@@ -20,6 +20,11 @@
 <style>
 body { margin: 0; background: #F5F5F4; color: #262626; font-family: 'Open Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: #C62B1C; } a:hover { color: #9E2216; }
+.ftabs { display: flex; align-items: flex-end; gap: 4px; flex-wrap: wrap; flex-basis: 100%; margin-bottom: -2px; }
+.ftab { position: relative; margin-top: 6px; padding: 8px 16px 9px; border: 2px solid #262626; border-radius: 10px 10px 0 0; background: #ECE2CC; color: #4A4B4A; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background 0.15s; }
+.ftab:hover { background: #F4ECDA; color: #262626; }
+@media (max-width: 760px) { .ftabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: calc(-1 * clamp(16px, 4vw, 48px)); margin-right: calc(-1 * clamp(16px, 4vw, 48px)); padding: 0 clamp(16px, 4vw, 48px); } .ftabs::-webkit-scrollbar { display: none; } .ftab { flex: none; padding-left: 13px; padding-right: 13px; } }
+.ftab:not([data-off="transparent"]) { margin-top: 0; padding-top: 12px; background: #F5F5F4; color: #262626; border-bottom-color: #F5F5F4; box-shadow: inset 0 4px 0 #D42E1D; z-index: 1; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #EE3826; outline-offset: 2px; }
 button:disabled { cursor: not-allowed; }
 @media print {
@@ -31,22 +36,20 @@ button:disabled { cursor: not-allowed; }
 </helmet>
 
 <div style="min-height: 100vh; display: flex; flex-direction: column;">
-  <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); background: #FFFFFF; border-bottom: 1px solid #E3E3E1;">
+  <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 12px clamp(16px, 4vw, 48px) 0; background: #FBF7EE; border-bottom: 2px solid #262626; position: relative; z-index: 2;">
     <button onClick="{{ goDashboard }}" style="display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit;">
-      <img src="assets/wsi-logo.png" data-wsi-logo="1" alt="WSI Recruitment and Staffing" style="height: 42px;">
-      <span style="width: 1px; height: 28px; background: #E3E3E1;"></span>
-      <span style="font-family: Graduate, Georgia, serif; font-size: 19px; font-weight: 400; letter-spacing: 0.06em; color: #262626;">UNIVERSITY</span>
+      <span style="display: flex; align-items: center; gap: 6px; padding: 0;"><svg viewBox="46 0 124 106" height="52" aria-hidden="true" style="display: block; width: auto; overflow: visible;"><path d="M64 50 L54 4 Q80 14 92 34 Z" fill="#1F1D1C"></path><path d="M66 42 L60 15 Q76 22 84 34 Z" fill="#C98A6A"></path><g transform="translate(122 50) scale(0.8) translate(-122 -50)"><path d="M110 42 L127 12 L151 15 L135 58 Z" fill="#1F1D1C" stroke="#1F1D1C" stroke-width="3" stroke-linejoin="round"></path><path d="M120 42 L130 17 L146 19 L136 52 Z" fill="#C98A6A"></path><path d="M127 12 L151 15 L164 38 Z" fill="#2E2A28" stroke="#2E2A28" stroke-width="3" stroke-linejoin="round"></path></g><circle cx="100" cy="62" r="39" fill="#1F1D1C"></circle><ellipse cx="76" cy="75" rx="14" ry="11" fill="#B9733A"></ellipse><ellipse cx="124" cy="75" rx="14" ry="11" fill="#B9733A"></ellipse><ellipse cx="84" cy="41" rx="6.5" ry="4.2" fill="#C7864A" transform="rotate(-12 84 41)"></ellipse><ellipse cx="116" cy="41" rx="6.5" ry="4.2" fill="#C7864A" transform="rotate(12 116 41)"></ellipse><ellipse cx="100" cy="80" rx="20" ry="15" fill="#B7B0A7"></ellipse><path d="M93 46 Q100 44 107 46 L106 70 Q100 73 94 70 Z" fill="#1F1D1C"></path><ellipse cx="100" cy="93" rx="10" ry="6" fill="#FAF7F2"></ellipse><g class="gate-eyes"><circle cx="84" cy="54" r="6" fill="#4A2C17"></circle><circle cx="116" cy="54" r="6" fill="#4A2C17"></circle><circle cx="84" cy="54" r="3.4" fill="#120C08"></circle><circle cx="116" cy="54" r="3.4" fill="#120C08"></circle><circle cx="86" cy="52" r="1.8" fill="#FFF"></circle><circle cx="118" cy="52" r="1.8" fill="#FFF"></circle></g><ellipse cx="100" cy="70" rx="9" ry="6.5" fill="#121110"></ellipse><ellipse cx="97" cy="68" rx="2.5" ry="1.4" fill="#5C5D5D"></ellipse><g class="gate-mouth"><path d="M86 80 Q100 97 114 80 Q100 86 86 80 Z" fill="#3A1E1E"></path><path d="M94 86 Q100 103 106 86 Z" fill="#F08C8C"></path></g><g transform="rotate(9 100 22)"><path d="M78 26 L78 38 Q100 46 122 38 L122 26 Z" fill="#262626"></path><path d="M54 22 L100 6 L146 22 L100 38 Z" fill="#262626"></path><path d="M54 22 L100 38 L146 22" fill="none" stroke="#3F4040" stroke-width="1.5"></path><circle cx="100" cy="22" r="3" fill="#EE3826"></circle><path d="M100 22 Q128 26 136 30 L138 52" fill="none" stroke="#EE3826" stroke-width="3" stroke-linecap="round"></path><path d="M134 50 L142 50 L141 62 L135 62 Z" fill="#EE3826"></path></g></svg><svg viewBox="52 12 256 130" height="50" role="img" aria-label="WSI University" style="display: block; overflow: visible; width: auto;"><g font-family="'WSI Varsity', Graduate, Georgia, serif" text-anchor="middle" paint-order="stroke" stroke-linejoin="round"><text x="180" y="76" font-size="72" fill="#D42E1D" stroke="#262626" stroke-width="9">WSI</text><text x="180" y="76" font-size="72" fill="#D42E1D" stroke="#FFFFFF" stroke-width="3.5">WSI</text><text x="180" y="134" font-size="40" fill="#262626" stroke="#D42E1D" stroke-width="6">UNIVERSITY</text><text x="180" y="134" font-size="40" fill="#262626" stroke="#FFFFFF" stroke-width="2.2">UNIVERSITY</text></g></svg></span>
     </button>
     <sc-if value="{{ hasName }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <sc-if value="{{ hasNav }}" hint-placeholder-val="{{ true }}">
-          <nav style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #F5F5F4; margin-right: 8px;">
-            <sc-for list="{{ navTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.onClick }}" style="padding: 7px 14px; border-radius: 999px; border: 0; background: {{ t.bg }}; color: {{ t.color }}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">{{ t.label }}</button></sc-for>
-          </nav>
-        </sc-if>
         <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: #262626; color: #FFFFFF; font-weight: 700; font-size: 13px;">{{ initials }}</span>
         <span style="font-size: 14px; font-weight: 600;">{{ name }}</span>
       </div>
+    </sc-if>
+    <sc-if value="{{ hasNav }}" hint-placeholder-val="{{ true }}">
+      <nav class="ftabs">
+        <sc-for list="{{ navTabs }}" as="t" hint-placeholder-count="2"><button class="ftab" data-off="{{ t.bg }}" onClick="{{ t.onClick }}">{{ t.label }}</button></sc-for>
+      </nav>
     </sc-if>
   </header>
 
@@ -625,7 +628,7 @@ class Component extends DCLogic {
     try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) {}
   }
   mods() { let c = []; try { c = JSON.parse(localStorage.getItem('wsi-custom-modules') || '[]'); } catch (e) {} let o = {}; try { o = JSON.parse(localStorage.getItem('wsi-module-overrides') || '{}'); } catch (e) {} let h = []; try { h = JSON.parse(localStorage.getItem('wsi-hidden-modules') || '[]'); } catch (e) {} let pv = null; if (this._previewId) { try { pv = JSON.parse(localStorage.getItem('wsi-module-preview') || 'null'); } catch (e) {} } return [...(window.WSI_MODULES || []), ...c].filter(m => !h.includes(m.id)).map(m => pv && pv.id === m.id && pv.id === this._previewId ? pv.mod : (o[m.id] || m)); }
-  sched() { try { const d = JSON.parse(localStorage.getItem('wsi-schedule') || 'null'); const nm = (this.state.name || '').trim().toLowerCase(); return d && nm ? (d.people || []).find(p => p.name.toLowerCase() === nm) || null : null; } catch (e) { return null; } }
+  sched() { try { const d = JSON.parse(localStorage.getItem('wsi-schedule') || 'null'); const nm = (this.state.name || '').trim().toLowerCase(); const A = window.WSIAuth, em = String((A && A.user && A.user.email) || this.state.email || '').toLowerCase(); if (!d) return null; const ppl = d.people || []; return (em && ppl.find(p => String(p.email || '').toLowerCase() === em)) || (nm && ppl.find(p => p.name.toLowerCase() === nm)) || null; } catch (e) { return null; } }
   simulate(key) {
     const sim = SIMS[key], mods = this.mods(), byId = Object.fromEntries(mods.map(m => [m.id, m]));
     let plan = sim.items.filter(([id]) => byId[id]), progPlan = sim.prog;

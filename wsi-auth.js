@@ -51,7 +51,7 @@
     n = String(n || '').replace(/\s+/g, ' ').trim();
     if (!n) return Promise.reject(new Error('Please enter your name'));
     return fetch(base + '/user', { method: 'PUT', headers: { Authorization: 'Bearer ' + A.token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { full_name: n } }) })
-      .then(function (r) { if (!r.ok) throw new Error('Could not save your name (' + r.status + ')'); try { ls.setItem(LEARNER, JSON.stringify({ name: n, prog: {}, screen: 'dashboard' })); } catch (e) {} location.reload(); });
+      .then(function (r) { if (!r.ok) throw new Error('Could not save your name (' + r.status + ')'); try { ls.setItem(LEARNER, JSON.stringify({ name: n, email: (A.user && A.user.email) || '', prog: {}, screen: 'dashboard' })); } catch (e) {} location.reload(); });
   };
 
   A.ready = withTimeout(fetch(base + '/settings', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('no identity'); return r.json(); }), 4000)
@@ -69,15 +69,17 @@
       }).then(function (res) {
         var u = res[0], me = res[1] || {}, md = u.user_metadata || {};
         var email = String(u.email || '').toLowerCase();
-        var given = String(md.full_name || md.name || '').trim(), name = given || email.split('@')[0];
+        // If Katelyn already added this person (by work email), use the name from her records.
+        var known = String(me.knownName || '').trim();
+        var given = known || String(md.full_name || md.name || '').trim(), name = given || email.split('@')[0];
         A.user = { email: email, name: name, needsName: !/\s/.test(given), avatar: md.avatar_url || '', isAdmin: !!me.isAdmin, isStaff: !!(me.isAdmin || me.isStaff), branches: me.branches || [] };
         if (!OK_DOMAIN.test(email)) { A.blocked = true; return; }
         // Learners are known by their Google name; progress follows them to any computer.
         if (A.user.needsName) return;
         try {
           var cur = JSON.parse(ls.getItem(LEARNER) || '{}');
-          if ((cur.name || '').toLowerCase() !== name.toLowerCase()) cur = { name: name, prog: {}, screen: 'dashboard' };
-          cur.name = name; if (!cur.screen || cur.screen === 'welcome') cur.screen = 'dashboard';
+          if ((cur.email || '').toLowerCase() !== email && (cur.name || '').toLowerCase() !== name.toLowerCase()) cur = { name: name, prog: {}, screen: 'dashboard' };
+          cur.name = name; cur.email = email; if (!cur.screen || cur.screen === 'welcome') cur.screen = 'dashboard';
           ls.setItem(LEARNER, JSON.stringify(cur));
         } catch (e) {}
       }, function () { write(null); cookie('', 0); A.error = A.error || 'Your sign-in expired. Please sign in again.'; });

@@ -15,6 +15,7 @@
   var slug = function (n) { return 'progress-' + String(n || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); };
   var rawSet = function (k, v) { try { origSet.call(ls, k, v); } catch (e) {} };
   var parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+  var myEmail = function () { var a = window.WSIAuth; return (a && a.user && !a.blocked && a.user.email) || ''; };
 
   var S = window.WSIStore = {
     server: false, sampleData: SAMPLE_DATA, allProgress: [], status: 'local', problem: '',
@@ -27,7 +28,16 @@
     },
     delFile: function (key) { return fetch('/api/files/' + encodeURIComponent(key), { method: 'DELETE' }).catch(function () {}); },
     fileUrl: function (key) { return '/api/files/' + encodeURIComponent(key); },
-    loadProgress: function (name) { return S.server ? S.api('/api/data/' + slug(name)).catch(function () { return null; }) : Promise.resolve(null); },
+    // Progress is kept under the person's work email; older copies saved under their name are picked up and moved over.
+    loadProgress: function (name, email) {
+      if (!S.server) return Promise.resolve(null);
+      var byName = function () { return name ? S.api('/api/data/' + slug(name)).catch(function () { return null; }) : Promise.resolve(null); };
+      if (!email) return byName();
+      return S.api('/api/data/' + slug(email)).catch(function () { return null; }).then(function (doc) {
+        if (doc) return doc;
+        return byName().then(function (old) { if (old) { old.email = email; S.put(slug(email), old).catch(function () {}); } return old; });
+      });
+    },
     _push: function (k, v) {
       if (!S.server) return;
       var doc, body;
@@ -37,10 +47,11 @@
       } else if (k === LEARNER) {
         var t = parse(v, {});
         if (!t.name) return;
-        doc = slug(t.name);
-        var rec = { name: t.name, prog: t.prog || {}, updatedAt: Date.now() };
+        var em = String(t.email || myEmail() || '').toLowerCase();
+        doc = em ? slug(em) : slug(t.name);
+        var rec = { name: t.name, email: em, prog: t.prog || {}, updatedAt: Date.now(), firstSeen: t.firstSeen || Date.now() };
         body = JSON.stringify(rec);
-        var i = S.allProgress.findIndex(function (p) { return p.name.toLowerCase() === t.name.toLowerCase(); });
+        var i = S.allProgress.findIndex(function (p) { return em && p.email ? p.email === em : p.name.toLowerCase() === t.name.toLowerCase(); });
         if (i >= 0) S.allProgress[i] = rec; else S.allProgress.push(rec);
       } else return;
       clearTimeout(timers[doc]);
@@ -81,11 +92,20 @@
             rawSet(k, JSON.stringify(v));
           }).catch(function () {});
         })),
-        S.api('/api/data?prefix=progress-').then(function (list) { S.allProgress = (list || []).map(function (x) { return x.value; }).filter(Boolean); }).catch(function () {}),
+        S.api('/api/data?prefix=progress-').then(function (list) {
+          var all = (list || []).map(function (x) { return x.value; }).filter(Boolean);
+          // Drop older name-only copies when the same person now has an email copy.
+          var withEmail = {}; all.forEach(function (p) { if (p.email) withEmail[String(p.name || '').toLowerCase()] = 1; });
+          S.allProgress = all.filter(function (p) { return p.email || !withEmail[String(p.name || '').toLowerCase()]; });
+        }).catch(function () {}),
         (function () {
           var t = parse(ls.getItem(LEARNER), {});
           if (!t.name) return null;
-          return S.loadProgress(t.name).then(function (doc) { if (doc && doc.prog) { t.prog = doc.prog; rawSet(LEARNER, JSON.stringify(t)); } });
+          return S.loadProgress(t.name, t.email || myEmail()).then(function (doc) {
+            if (doc && doc.prog) { t.prog = doc.prog; rawSet(LEARNER, JSON.stringify(t)); }
+            // First sign-in: save a record so admins can see who has signed in.
+            else if (myEmail()) { t.email = myEmail(); S._push(LEARNER, JSON.stringify(t)); }
+          });
         })()
       ]);
     }), 12000).then(function () { return S; });
