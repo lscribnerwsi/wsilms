@@ -137,13 +137,19 @@ button:disabled { cursor: not-allowed; }
 
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
-            <h2 style="font-weight: 800; font-size: 22px; margin: 0;">Modules</h2>
+            <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;"><h2 style="font-weight: 800; font-size: 22px; margin: 0;">{{ modsHeading }}</h2><sc-if value="{{ canToggleLib }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleLib }}" style="padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: #C62B1C; cursor: pointer; text-decoration: underline;">{{ libToggleLabel }}</button></sc-if></div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               <sc-for list="{{ catFilters }}" as="c" hint-placeholder-count="5">
                 <button onClick="{{ c.onClick }}" style="padding: 7px 16px; border-radius: 999px; border: 1.5px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.color }}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">{{ c.label }}</button>
               </sc-for>
             </div>
           </div>
+          <sc-if value="{{ noMine }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 26px 24px; border-radius: 12px; background: #FFFFFF; border: 1.5px dashed #C9CAC8;">
+              <span style="font-weight: 800; font-size: 16px;">Nothing assigned yet</span>
+              <span style="font-size: 14px; line-height: 1.5; color: #3F4040;">When your trainings are assigned, they'll show up here with their due dates. You can still <button onClick="{{ toggleLib }}" style="padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #C62B1C; cursor: pointer; text-decoration: underline;">browse all modules</button> or look something up in the SOP Library.</span>
+            </div>
+          </sc-if>
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px;">
             <sc-for list="{{ moduleCards }}" as="m" hint-placeholder-count="6">
               <div style="display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E3E1; border-top: 4px solid {{ m.topColor }}; opacity: {{ m.cardOp }};">
@@ -729,13 +735,18 @@ class Component extends DCLogic {
     const go = (screen) => () => { this.setState({ screen }); window.scrollTo(0, 0); };
     const pctOf = (m, pr) => Math.round(m.lessons.filter((_, i) => pr.done[i]).length / m.lessons.length * 100);
 
-    const cats = ['All', ...Array.from(new Set(mods.map(m => m.cat)))];
-    const catFilters = cats.map(c => ({ label: c, bg: s.cat === c ? INK : '#FFFFFF', color: s.cat === c ? '#FFFFFF' : INK, border: s.cat === c ? INK : '#C9CAC8', onClick: () => this.setState({ cat: c }) }));
-    const fmtShort = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const me = this.sched();
+    // Signed-in learners see only what's assigned to them (plus anything they've already started); they can still browse everything.
+    const signedIn = !!(window.WSIAuth && WSIAuth.enabled && WSIAuth.user);
+    const assignedIds = new Set([...((me && me.items) || []).map(i => i.moduleId), ...mods.filter(m => { const q = this.state.prog[m.id]; return q && (q.completedAt || Object.values(q.done || {}).some(Boolean)); }).map(m => m.id)]);
+    const showAll = !signedIn || !!s.showAll;
+    const mine = showAll ? mods : mods.filter(m => assignedIds.has(m.id));
+    const cats = ['All', ...Array.from(new Set(mine.map(m => m.cat)))];
+    const catFilters = (mine.length ? cats : []).map(c => ({ label: c, bg: s.cat === c ? INK : '#FFFFFF', color: s.cat === c ? '#FFFFFF' : INK, border: s.cat === c ? INK : '#C9CAC8', onClick: () => this.setState({ cat: c }) }));
+    const fmtShort = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const itemOf = (id) => me ? me.items.find(i => i.moduleId === id) : null;
     const wk = (id) => { const it = itemOf(id); return it ? (it.week || 0.5) : 999; };
-    const moduleCards = mods.filter(m => s.cat === 'All' || m.cat === s.cat).sort((a, b) => wk(a.id) - wk(b.id)).map(m => {
+    const moduleCards = mine.filter(m => s.cat === 'All' || m.cat === s.cat).sort((a, b) => wk(a.id) - wk(b.id)).map(m => {
       const pr = this.p(m.id), pct = pctOf(m, pr), done = !!pr.completedAt;
       const it = itemOf(m.id), locked = !!(it && it.opens && new Date(it.opens + 'T12:00:00') > new Date() && !done);
       return { saveWhere, saveNote,
@@ -749,8 +760,8 @@ class Component extends DCLogic {
         onCert: () => { this.setState({ current: m.id, screen: 'certificate' }); window.scrollTo(0, 0); },
       };
     });
-    const completed = mods.filter(m => this.p(m.id).completedAt);
-    const inProg = mods.filter(m => !this.p(m.id).completedAt && pctOf(m, this.p(m.id)) > 0).length;
+    const completed = mine.filter(m => this.p(m.id).completedAt);
+    const inProg = mine.filter(m => !this.p(m.id).completedAt && pctOf(m, this.p(m.id)) > 0).length;
     const badges = completed.map(m => ({ label: m.title.split(':')[0].replace(/ \(.*\)/, ''), date: fmtDate(this.p(m.id).completedAt) }));
 
     const J = me && me.journey;
@@ -799,9 +810,11 @@ class Component extends DCLogic {
       changeName: () => this.setState({ draftName: s.name, screen: 'welcome' }), canChangeName: !(window.WSIAuth && WSIAuth.enabled && WSIAuth.user), canSignOut: !!(window.WSIAuth && WSIAuth.enabled && WSIAuth.user), signOut: () => WSIAuth.logout(),
       resetAll: () => { if (confirm('Clear all training progress saved in this browser?')) this.setState({ prog: {}, current: null }); },
       goDashboard: go('dashboard'), goCertificate: go('certificate'), printCert: () => window.print(),
-      catFilters, moduleCards, moduleCount: mods.length, completeCount: completed.length,
+      catFilters, moduleCards, moduleCount: mine.length, completeCount: completed.length,
+      modsHeading: signedIn && !s.showAll ? 'My modules' : 'All modules', canToggleLib: signedIn, libToggleLabel: s.showAll ? 'Show only my modules' : 'Browse all modules',
+      toggleLib: () => this.setState({ showAll: !s.showAll, cat: 'All' }), noMine: signedIn && !s.showAll && !mine.length,
       badges, noBadges: !badges.length,
-      dashSummary: completed.length === mods.length && mods.length ? "You're all caught up. Revisit a module any time." : inProg ? 'Pick up where you left off.' : `You have ${mods.length - completed.length} modules to complete.`,
+      dashSummary: signedIn && !s.showAll && !mine.length ? 'No trainings are assigned to you yet.' : completed.length === mine.length && mine.length ? "You're all caught up. Revisit a module any time." : inProg ? 'Pick up where you left off.' : `You have ${mine.length - completed.length} module${mine.length - completed.length === 1 ? '' : 's'} to complete.`,
     };
 
     const m = mods.find(x => x.id === s.current);
