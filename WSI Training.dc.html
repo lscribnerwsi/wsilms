@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Open+Sans:wght@400;500;600;700;800&display=swap">
 <script src="wsi-auth.js"></script>
 <script src="wsi-store.js"></script>
 <script src="wsi-assets.js"></script>
@@ -33,9 +33,9 @@ button:disabled { cursor: not-allowed; }
 <div style="min-height: 100vh; display: flex; flex-direction: column;">
   <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px clamp(16px, 4vw, 48px); background: #FFFFFF; border-bottom: 1px solid #E3E3E1;">
     <button onClick="{{ goDashboard }}" style="display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit;">
-      <img src="wsi-logo.png" data-wsi-logo="1" alt="WSI Recruitment and Staffing" style="height: 42px;">
+      <img src="assets/wsi-logo.png" data-wsi-logo="1" alt="WSI Recruitment and Staffing" style="height: 42px;">
       <span style="width: 1px; height: 28px; background: #E3E3E1;"></span>
-      <span style="font-size: 17px; font-weight: 700; color: #5C5D5D;">Learning</span>
+      <span style="font-family: Graduate, Georgia, serif; font-size: 19px; font-weight: 400; letter-spacing: 0.06em; color: #262626;">UNIVERSITY</span>
     </button>
     <sc-if value="{{ hasName }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; align-items: center; gap: 10px;">
@@ -186,6 +186,7 @@ button:disabled { cursor: not-allowed; }
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <sc-if value="{{ canChangeName }}" hint-placeholder-val="{{ true }}"><button onClick="{{ changeName }}" style="padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 13px; color: #5C5D5D; cursor: pointer; text-decoration: underline;">Not {{ firstName }}? Change name</button></sc-if>
+          <sc-if value="{{ canSignOut }}" hint-placeholder-val="{{ false }}"><button onClick="{{ signOut }}" style="padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 13px; color: #5C5D5D; cursor: pointer; text-decoration: underline;">Sign out</button></sc-if>
           <button onClick="{{ resetAll }}" style="padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 13px; color: #5C5D5D; cursor: pointer; text-decoration: underline;">Reset my progress</button>
         </div>
       </div>
@@ -536,7 +537,7 @@ button:disabled { cursor: not-allowed; }
         <div id="wsi-cert" style="width: 100%; max-width: 960px; aspect-ratio: 11 / 8.5; box-sizing: border-box; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 40px rgba(38,38,38,0.10); padding: clamp(24px, 5vw, 64px); display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
           <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #EE3826;"></div>
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
-            <img src="wsi-logo.png" data-wsi-logo="1" alt="WSI Recruitment and Staffing" style="height: clamp(44px, 7vw, 76px);">
+            <img src="assets/wsi-logo.png" data-wsi-logo="1" alt="WSI Recruitment and Staffing" style="height: clamp(44px, 7vw, 76px);">
             <span style="font-size: clamp(10px, 1.2vw, 13px); font-weight: 700; color: #7D7E7D; text-align: right;">ID {{ certId }}</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: clamp(6px, 1.2vw, 14px);">
@@ -716,7 +717,7 @@ class Component extends DCLogic {
     return { c, n: mc.length, pct: Math.round(c / mc.length * 100) };
   }
   renderVals() {
-    const logo = window.WSI_LOGO || 'wsi-logo.png';
+    const logo = window.WSI_LOGO || 'assets/wsi-logo.png';
     const s = this.state, mods = this.mods();
     const onServer = !!(window.WSIStore && window.WSIStore.server);
     const saveWhere = onServer ? 'Your progress is saved to your WSI training record.' : 'Your progress is saved in this browser.', saveNote = onServer ? 'Use your full name exactly as it appears at WSI so your training manager can see your progress.' : 'Using a shared computer? Progress stays on this device and browser only.';
@@ -772,7 +773,7 @@ class Component extends DCLogic {
         const docs = (me && me.docs) || [], d = docs.find(x => x.id === s.schedSel) || docs[0];
         const onS = s.screen === 'schedule' && !!d;
         const v = { isSchedule: onS, multiDocs: docs.length > 1, schedSel: d ? d.id : '', docOptions: docs.map(x => ({ value: x.id, label: x.title })), onSchedSel: (e) => this.setState({ schedSel: e.target.value }),
-          hasNav: !!s.name && s.screen !== 'welcome', navTabs: [['dashboard', 'My training'], ...(docs.length ? [['schedule', 'My schedule']] : []), ['sops', 'SOP Library']].map(([k, l]) => { const on = s.screen === k || (k === 'dashboard' && s.screen !== 'schedule' && s.screen !== 'sops'); return { label: l, bg: on ? '#262626' : 'transparent', color: on ? '#FFFFFF' : '#262626', onClick: () => { this.setState({ screen: k }); window.scrollTo(0, 0); } }; }),
+          hasNav: !!s.name && s.screen !== 'welcome', navTabs: [['dashboard', 'My training'], ...(docs.length ? [['schedule', 'My schedule']] : []), ['sops', 'SOP Library'], ...(window.WSIAuth && WSIAuth.user && WSIAuth.user.isStaff && window.__wsiDemo ? [['__admin', WSIAuth.user.isAdmin ? 'Back to admin' : 'Back to my branch']] : [])].map(([k, l]) => { const on = s.screen === k || (k === 'dashboard' && s.screen !== 'schedule' && s.screen !== 'sops'); return { label: l, bg: on ? '#262626' : 'transparent', color: on ? '#FFFFFF' : '#262626', onClick: () => { if (k === '__admin') return window.__wsiDemo('admin'); this.setState({ screen: k }); window.scrollTo(0, 0); } }; }),
           schedHtml: '', printSched: () => {}, hasThisWeek: false };
         if (d && window.WSISchedule) {
           const ctx = d.ctx || { name: s.name, start: d.start };
@@ -792,7 +793,7 @@ class Component extends DCLogic {
       draftName: s.draftName, draftEmpty: !s.draftName.trim(), draftOpacity: s.draftName.trim() ? 1 : 0.45,
       onDraftName: (e) => this.setState({ draftName: e.target.value }),
       saveName: (e) => { e.preventDefault(); this.pickName(s.draftName.trim()); },
-      changeName: () => this.setState({ draftName: s.name, screen: 'welcome' }), canChangeName: !(window.WSIAuth && WSIAuth.enabled && WSIAuth.user),
+      changeName: () => this.setState({ draftName: s.name, screen: 'welcome' }), canChangeName: !(window.WSIAuth && WSIAuth.enabled && WSIAuth.user), canSignOut: !!(window.WSIAuth && WSIAuth.enabled && WSIAuth.user), signOut: () => WSIAuth.logout(),
       resetAll: () => { if (confirm('Clear all training progress saved in this browser?')) this.setState({ prog: {}, current: null }); },
       goDashboard: go('dashboard'), goCertificate: go('certificate'), printCert: () => window.print(),
       catFilters, moduleCards, moduleCount: mods.length, completeCount: completed.length,

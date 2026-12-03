@@ -329,10 +329,16 @@ class Component extends DCLogic {
     let kb = null;
     try { kb = JSON.parse(localStorage.getItem(KB_KEY) || 'null'); } catch (e) {}
     if (!kb || !Array.isArray(kb.sections) || !Array.isArray(kb.sops)) {
-      kb = JSON.parse(JSON.stringify(window.WSI_KB_SEED || { v: 1, sections: [{ id: 'general', name: 'General', desc: '', color: KB_COLORS[0] }], sops: [] }));
-      this.persist(kb);
-    }
-    this.setState({ kb });
+      // First time: wait briefly for the starter SOPs to load so an empty library is never saved over them.
+      const started = Date.now();
+      const seed = () => {
+        if (!window.WSI_KB_SEED && Date.now() - started < 4000) return setTimeout(seed, 100);
+        const k = JSON.parse(JSON.stringify(window.WSI_KB_SEED || { v: 1, sections: [{ id: 'general', name: 'General', desc: '', color: KB_COLORS[0] }], sops: [] }));
+        if (window.WSI_KB_SEED) this.persist(k);
+        this.setState({ kb: k });
+      };
+      seed();
+    } else this.setState({ kb });
     if (window.__wsiScoutHide) window.__wsiScoutHide(true);
   }
   componentWillUnmount() { if (window.__wsiScoutHide) window.__wsiScoutHide(false); clearTimeout(this._deb); clearTimeout(this._ft); clearTimeout(this._cf); if (this._blob) URL.revokeObjectURL(this._blob); }
