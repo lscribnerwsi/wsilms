@@ -1,6 +1,11 @@
 [build]
   publish = "."
 
+[build.environment]
+  # These hold email addresses, which also appear in the site's text, so Netlify's secret scan
+  # shouldn't block the deploy over them. The real secrets (API keys, app password) are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAILS,EMAIL_FROM_ADDRESS,GMAIL_USER"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
