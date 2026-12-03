@@ -660,7 +660,7 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
           <span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: #FDECE9; color: #C62B1C; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span>
           <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 3px;">
             <span style="font-weight: 800; font-size: 15px;">Overdue emails</span>
-            <span style="font-size: 13px; line-height: 1.45; color: #3F4040;">From Katelyn Drummond to the person, with Katelyn cc'd and a link to the training. {{ emailAutoText }}</span>
+            <span style="font-size: 13px; line-height: 1.45; color: #3F4040;">{{ emailFromText }} {{ emailAutoText }}</span>
           </div>
           <sc-if value="{{ canAssign }}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -2083,7 +2083,8 @@ td { padding: 12px 14px; border-bottom: 1px solid #EBEBEA; font-size: 14px; vert
         <div style="flex: none; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px 10px; font-size: 13px; line-height: 1.45; padding: 12px 14px; border-radius: 10px; background: #F5F5F4;">
           <span style="font-weight: 700; color: #5C5D5D;">From</span><span>{{ obFrom }}</span>
           <span style="font-weight: 700; color: #5C5D5D;">To</span><span style="overflow-wrap: anywhere;">{{ obTo }}</span>
-          <span style="font-weight: 700; color: #5C5D5D;">Cc</span><span>{{ obFrom }}</span>
+          <span style="font-weight: 700; color: #5C5D5D;">Cc</span><span style="overflow-wrap: anywhere;">{{ obCc }}</span>
+          <sc-if value="{{ obHasBcc }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 700; color: #5C5D5D;">Bcc</span><span style="overflow-wrap: anywhere;">{{ obBcc }}</span></sc-if>
         </div>
         <label style="flex: none; display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 13px; font-weight: 700;">Subject</span><input value="{{ obSubject }}" onChange="{{ onObSubject }}" style="min-height: 42px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 700; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%;"></label>
         <label style="flex: none; display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 13px; font-weight: 700;">Message</span><textarea value="{{ obBody }}" onChange="{{ onObBody }}" rows="12" style="padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.55; border: 1.5px solid #C9CAC8; border-radius: 8px; background: #FFFFFF; box-sizing: border-box; width: 100%; resize: vertical;"></textarea></label>
@@ -2721,7 +2722,13 @@ class Component extends DCLogic {
       obTitle: n > 1 ? 'Review ' + n + ' emails before sending' : 'Review email before sending',
       obSub: n > 1 ? 'Each person gets their own email. Click a name to check or change theirs; changes only affect that email.' : 'Change anything for this send. The saved template stays the same.',
       obChips: O.msgs.map((x, j) => ({ label: who(x), edited: edited(x), bg: j === i ? '#262626' : '#FFFFFF', color: j === i ? '#FFFFFF' : '#262626', border: j === i ? '#262626' : '#C9CAC8', onClick: () => this.setState(st => ({ outbox: { ...st.outbox, sel: j } })) })),
-      obFrom: (ACCOUNTS.manager || {}).name + ' <' + ((ACCOUNTS.manager || {}).email || '') + '>', obTo: m.to,
+      ...(() => {
+        // Show what will really be sent: the template's From name, the sending address, Cc and Bcc.
+        const st0 = this.tplSettings(m.tpl || ''), cc = m.cc != null ? m.cc : st0.cc, bcc = m.bcc != null ? m.bcc : st0.bcc;
+        const line = this.fromLine(m.tpl || ''), addrPart = line.slice(line.indexOf(' <'));
+        return { obFrom: (m.fromName != null ? m.fromName : st0.fromName) + addrPart, obCc: String(cc || '').trim() || 'No one', obBcc: String(bcc || '').trim(), obHasBcc: !!String(bcc || '').trim() };
+      })(),
+      obTo: m.to,
       obSubject: m.subject, obBody: m.text, onObSubject: setM('subject'), onObBody: setM('text'),
       obEdited: edited(m), obRevert: () => this.setState(st => ({ outbox: { ...st.outbox, msgs: st.outbox.msgs.map((x, j) => j === i ? { ...x, subject: x.orig.subject, text: x.orig.text } : x) } })),
       obHint: (n > 1 ? 'Email ' + (i + 1) + ' of ' + n + '. ' : '') + (edited(m) ? 'Edited for this send only.' : 'Wording comes from the template on the Emails tab.'),
@@ -2803,6 +2810,12 @@ class Component extends DCLogic {
       addBranch: (e) => { e.preventDefault(); const v = String(draft.br || '').trim(); if (!v) return; if (branches.some(b => b.name.toLowerCase() === v.toLowerCase())) return this.toastMsg('That branch already exists'); setLists(L => ({ ...L, branches: [...L.branches, { name: v, location: '' }] })); this.setState(st => ({ listDraft: { ...(st.listDraft || {}), br: '' } })); },
       addTitle: (e) => { e.preventDefault(); const v = String(draft.ti || '').trim(); if (!v) return; if (s.roles.some(r => r.title.toLowerCase() === v.toLowerCase())) return this.toastMsg('That job title already exists'); this.setState(st => ({ roles: [...st.roles, { id: 'r' + Date.now(), title: v, dept: '', modules: [] }], listDraft: { ...(st.listDraft || {}), ti: '' } })); },
     };
+  }
+  // "WSI Training <training@wsitalent.com>": the template's From name and the address the site sends from.
+  fromLine(k) {
+    if (window.WSIStore && WSIStore.server && window.__wsiFromAddr === undefined) { window.__wsiFromAddr = null; fetch('/api/email').then(r => r.ok ? r.json() : {}).then(j => { window.__wsiFromAddr = j.from || ''; this.forceUpdate(); }).catch(() => { window.__wsiFromAddr = ''; this.forceUpdate(); }); }
+    const addr = window.__wsiFromAddr || (window.WSIStore && WSIStore.server ? (window.__wsiFromAddr === '' ? 'email not set up in Netlify yet' : '…') : 'training@wsitalent.com');
+    return this.tplSettings(k).fromName + ' <' + addr + '>';
   }
   tplSettings(k) {
     const s = this.state, src = k === 'overdue' ? (s.emailCfg || EMAIL_DEFAULT) : ((s.customTpls || []).find(x => x.id === k) || (s.templates || {})[k] || {});
@@ -3547,6 +3560,7 @@ class Component extends DCLogic {
     const s = this.state, M = s.mail, cfg = s.emailCfg || EMAIL_DEFAULT;
     const setCfg = (k) => (e) => { const v = e.target.type === 'number' ? Math.max(1, Number(e.target.value) || 1) : e.target.value; this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), [k]: v } })); };
     const base = {
+      emailFromText: 'Sent as ' + this.fromLine('overdue') + ' to the person' + (String(this.tplSettings('overdue').cc || '').trim() ? ', copying ' + String(this.tplSettings('overdue').cc).trim() : '') + ', with a link to the training.',
       emailAuto: !!cfg.auto, emailRepeat: cfg.repeatDays, onEmailRepeat: setCfg('repeatDays'),
       eSwitchBg: cfg.auto ? RED : '#C9CAC8', eSwitchJustify: cfg.auto ? 'flex-end' : 'flex-start', eSwitchLabel: cfg.auto ? 'Automatic: on' : 'Automatic: off',
       toggleEmailAuto: () => this.setState(st => ({ emailCfg: { ...(st.emailCfg || EMAIL_DEFAULT), auto: !(st.emailCfg || EMAIL_DEFAULT).auto } })),
@@ -3574,16 +3588,16 @@ class Component extends DCLogic {
           const r = await fetch('/api/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.error || 'error ' + r.status);
-          this.setState({ mail: null, mailSending: false }); this.toastMsg('Sent ' + n + ' from Katelyn');
+          this.setState({ mail: null, mailSending: false }); this.toastMsg('Sent ' + n);
         } catch (err) { this.setState({ mailSending: false }); this.toastMsg('Email not sent: ' + err.message); }
-      } else { this.setState({ mail: null }); this.toastMsg('Demo only: on the Netlify site this sends ' + n + ' from Katelyn'); }
+      } else { this.setState({ mail: null }); this.toastMsg('Demo only: on the Netlify site this sends ' + n); }
     };
     return {
       ...base, hasMail: true,
       mailTitle: people.length ? 'Overdue training email' : 'Overdue email template',
       mailSub: people.length > 1 ? people.length + ' separate emails, one per person. The preview shows ' + first.name + '.' : people.length ? 'To ' + first.name : 'Used for Remind buttons and the automatic emails.',
-      mailFrom: ACCOUNTS.manager.name + ' <' + ACCOUNTS.manager.email + '>', mailTo: people.length ? people.map(u => emailOf(u)).join(', ') : 'Each person with overdue training',
-      mailCc: ACCOUNTS.manager.name + ' <' + ACCOUNTS.manager.email + '>',
+      mailFrom: this.fromLine('overdue'), mailTo: people.length ? people.map(u => emailOf(u)).join(', ') : 'Each person with overdue training',
+      mailCc: String(this.tplSettings('overdue').cc || '').trim() || 'No one',
       mailSubject: cfg.subject, mailBody: cfg.body, onMailSubject: setCfg('subject'), onMailBody: setCfg('body'),
       previewSubject: fill(cfg.subject, first), previewBody: fill(cfg.body, first),
       mailCanSend: people.length > 0, mailTemplateOnly: !people.length,
