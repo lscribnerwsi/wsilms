@@ -2813,8 +2813,8 @@ class Component extends DCLogic {
   }
   // "WSI Training <training@wsitalent.com>": the template's From name and the address the site sends from.
   fromLine(k) {
-    if (window.WSIStore && WSIStore.server && window.__wsiFromAddr === undefined) { window.__wsiFromAddr = null; fetch('/api/email').then(r => r.ok ? r.json() : {}).then(j => { window.__wsiFromAddr = j.from || ''; this.forceUpdate(); }).catch(() => { window.__wsiFromAddr = ''; this.forceUpdate(); }); }
-    const addr = window.__wsiFromAddr || (window.WSIStore && WSIStore.server ? (window.__wsiFromAddr === '' ? 'email not set up in Netlify yet' : '…') : 'training@wsitalent.com');
+    if (window.WSIStore && WSIStore.server && window.__wsiFromAddr === undefined) { window.__wsiFromAddr = null; fetch('/api/email').then(r => r.ok ? r.json() : (r.status === 405 || r.status === 404 ? { old: true } : {})).then(j => { window.__wsiFromAddr = j.from || ''; window.__wsiMailOld = !!j.old; this.forceUpdate(); }).catch(() => { window.__wsiFromAddr = ''; this.forceUpdate(); }); }
+    const addr = window.__wsiFromAddr || (window.WSIStore && WSIStore.server ? (window.__wsiFromAddr === '' ? (window.__wsiMailOld ? 'update netlify/functions/email.mjs to see the address' : 'email not set up in Netlify yet') : '…') : 'training@wsitalent.com');
     return this.tplSettings(k).fromName + ' <' + addr + '>';
   }
   tplSettings(k) {
