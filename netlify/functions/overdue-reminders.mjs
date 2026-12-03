@@ -3,7 +3,7 @@
 // "repeat every N days" setting before emailing them again.
 import { getStore } from '@netlify/blobs';
 import nodemailer from 'nodemailer';
-import { fromHeader, ccFor, bccFor, dueNow, easternToday } from '../lib/mail.mjs';
+import { fromHeader, ccFor, bccFor, dueNow, easternToday, replyTo } from '../lib/mail.mjs';
 
 const day = (s) => new Date(s + 'T12:00:00');
 const fmt = (s) => day(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -35,7 +35,7 @@ export default async () => {
       .replace(/\{trainings\}/g, overdue.map(i => i.title).join(', '))
       .replace(/\{list\}/g, overdue.map(i => `• ${i.title} (due ${fmt(i.due)})`).join('\n'))
       .replace(/\{link\}/g, `${site}/WSI%20Training.dc.html?module=${overdue[0].moduleId}`);
-    await t.sendMail({ from, to: p.email, cc: ccFor(sched.email, p.email, user), bcc: bccFor(sched.email), subject: fill(sched.email.subject), text: fill(sched.email.body) });
+    await t.sendMail({ from, replyTo: replyTo(user), to: p.email, cc: ccFor(sched.email, p.email, user), bcc: bccFor(sched.email), subject: fill(sched.email.subject), text: fill(sched.email.body) });
     log[p.email] = todayS; sent++;
   }
   await store.setJSON('email-log', log);

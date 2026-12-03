@@ -3,7 +3,7 @@
 // week's trainings with a link to log in. From name, Cc and Bcc come from the template.
 import { getStore } from '@netlify/blobs';
 import nodemailer from 'nodemailer';
-import { fromHeader, ccFor, bccFor, dueNow, easternToday } from '../lib/mail.mjs';
+import { fromHeader, ccFor, bccFor, dueNow, easternToday, replyTo } from '../lib/mail.mjs';
 
 const OK_DOMAIN = /@(wsitalent\.com|cjsearchgroup\.com)$/i;
 const day = (s) => new Date(s + 'T12:00:00');
@@ -45,7 +45,7 @@ export default async () => {
         .replace(/\{trainings\}/g, items.map(i => i.title).join(', '))
         .replace(/\{list\}/g, items.map(i => `• ${i.title} (due ${fmt(i.due)})`).join('\n'))
         .replace(/\{link\}/g, `${site}/WSI%20Training.dc.html`);
-      await t.sendMail({ from, to: p.email, cc: ccFor(tpl, p.email, user), bcc: bccFor(tpl), subject: fill(tpl.subject).slice(0, 200), text: fill(tpl.body).slice(0, 20000) });
+      await t.sendMail({ from, replyTo: replyTo(user), to: p.email, cc: ccFor(tpl, p.email, user), bcc: bccFor(tpl), subject: fill(tpl.subject).slice(0, 200), text: fill(tpl.body).slice(0, 20000) });
       log[key] = todayS; sent++;
     }
   }
